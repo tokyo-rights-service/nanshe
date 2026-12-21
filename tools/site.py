@@ -142,7 +142,7 @@ def build_pages(directory=site, offline=False):
 <div><a class="button" download href="{source}">↓ {t[22]} (ZIP)</a>
 <pre><code>cargo test --locked
 cargo run --locked --release</code></pre><small>{t[23]}</small>
-<div class="links"><a href="{repo}">GitHub</a><a href="{repo}/blob/main/wiki/Home.md">Wiki</a></div></div>
+<div class="links"><a href="{repo}">GitHub</a><a href="{repo}/wiki">Wiki</a></div></div>
 </section>
 </main>
 <footer class="wrap"><small>nanshe · {t[24]}</small><a href="#top">{t[25]} ↑</a></footer>
