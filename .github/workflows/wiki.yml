@@ -1,0 +1,34 @@
+name: Initialize user guide
+on: gollum
+permissions:
+  contents: write
+jobs:
+  initialize:
+    if: github.repository == 'tokyo-rights-service/nanshe' && github.event.pages[0].page_name == 'Home' && github.event.pages[0].action == 'created'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 tools/wiki.py
+      - name: Publish only over the initial placeholder
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          wiki="$RUNNER_TEMP/nanshe.wiki"
+          git clone "https://github.com/$GITHUB_REPOSITORY.wiki.git" "$wiki"
+          if [[ $(git -C "$wiki" rev-list --count HEAD) != 1 ||
+                $(git -C "$wiki" ls-tree --name-only HEAD) != Home.md ||
+                ! -f "$wiki/Home.md" || -L "$wiki/Home.md" ||
+                $(cat "$wiki/Home.md") != nanshe ]]; then
+            echo 'The wiki has its own content. No changes made.'
+            exit 0
+          fi
+          cp builds/wiki/*.md "$wiki/"
+          cd "$wiki"
+          git add -- '*.md'
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m 'Publish nanshe user guide and sidebar'
+          git -c credential.helper='!gh auth git-credential' push origin HEAD
