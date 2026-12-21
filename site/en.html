@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>nanshe — Group the rows. Shrink the file.</title>
+<meta name="description" content="Group CSV and TSV rows by multiple columns. Keep the figures and text you need in a new file.">
+<link rel="canonical" href="https://nanshe.rights.tokyo/en">
+<link rel="alternate" hreflang="ja" href="https://nanshe.rights.tokyo/">
+<link rel="alternate" hreflang="en" href="https://nanshe.rights.tokyo/en">
+<link rel="alternate" hreflang="ko" href="https://nanshe.rights.tokyo/ko">
+<link rel="alternate" hreflang="zh-CN" href="https://nanshe.rights.tokyo/zh-CN">
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="style.css">
+<script src="samples.js" defer></script>
+<script src="demo.js" defer></script>
+</head>
+<body id="top">
+<header class="wrap">
+<a href="#top" aria-label="nanshe" class="mark"><span class="art badge"></span><span class="art word"></span></a>
+<nav aria-label="Language"><a href="index.html" lang="ja" hreflang="ja">日本語</a><a href="en.html" lang="en" hreflang="en" aria-current="page">English</a><a href="ko.html" lang="ko" hreflang="ko">한국어</a><a href="zh-CN.html" lang="zh-CN" hreflang="zh-CN">简体中文</a></nav>
+</header>
+<main>
+<section class="wrap hero">
+<div><div class="kicker">CSV &amp; TSV · DESKTOP</div>
+<h1>Group the rows.<br><em>Shrink the file.</em></h1>
+<p>Group CSV and TSV rows by multiple columns. Keep the figures and text you need in a new file.</p>
+<div class="actions"><a href="#demo">Try the sample　↓</a><a href="#get">Get nanshe</a></div>
+<small>Local processing keeps your original file intact.</small></div>
+<div class="art mascot" role="img" aria-label="nanshe"></div>
+</section>
+<section class="dark" id="demo"><div class="wrap example">
+<div><div class="kicker">ORDERS.CSV</div><h2>How small can 108 rows get?</h2><p>Group orders by store and product to see units and revenue in nine rows. Clear a key to combine more orders.</p>
+<fieldset><legend>Group by</legend><label><input type="checkbox" value="store" checked> Store</label><label><input type="checkbox" value="product" checked> Product</label><label><input type="checkbox" value="channel" > Channel</label></fieldset>
+<div class="links"><a download href="orders.csv">↓ Original CSV</a>
+<a id="result" download="orders_summary.csv">↓ Summary CSV</a></div></div>
+<div class="paper">
+<div class="stats" aria-live="polite"><div><strong>108 → <span id="rows">9</span> rows</strong>
+<br>2,804 B → <span id="bytes">215</span> B</div><b id="percent">-92.3%</b></div>
+<div class="scroll" tabindex="0"><table aria-label="Summary CSV"><thead></thead><tbody></tbody></table></div></div>
+</div></section>
+<section class="wrap guide" id="guide">
+<a href="summary-en.png"><img src="summary-en.png" width="1220" height="780" alt="nanshe · From orders to totals" loading="lazy"></a>
+<div><div class="kicker">NANSHE · 01 — 03</div><h2>From orders to totals</h2><ol><li><strong>Open a file</strong><p>Drop a file or folder. Open a CSV or TSV from Folders and check the encoding and first row.</p></li><li><strong>Choose keys and metrics</strong><p>Pick columns in order. Combine any of 24 operations, including sum, median, distinct count and text joins.</p></li><li><strong>Compare and save</strong><p>Select Aggregate to process every row. Compare rows and bytes, then choose Save new file.</p></li></ol></div>
+</section>
+<section class="wrap install" id="get"><div><div class="kicker">OPEN SOURCE · RUST</div><h2>nanshe 0.1.0-preview.1</h2><p>Unsigned Windows test builds. Native device testing is pending. Try copies of non-sensitive files. The Mac build is in preparation.</p><div class="links"><a download href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.1/nanshe-0.1.0-preview.1-windows-x64-setup.exe">↓ Windows x64</a><a download href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.1/nanshe-0.1.0-preview.1-windows-x64-setup.exe.sha256">SHA-256</a></div><div class="links"><a download href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.1/nanshe-0.1.0-preview.1-windows-arm64-setup.exe">↓ Windows ARM64</a><a download href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.1/nanshe-0.1.0-preview.1-windows-arm64-setup.exe.sha256">SHA-256</a></div>
+<div class="links"><a href="https://github.com/tokyo-rights-service/nanshe/releases/tag/v0.1.0-preview.1">GitHub Releases</a><a href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.1/SHA256SUMS">SHA256SUMS</a></div></div>
+<div><a class="button" download href="https://github.com/tokyo-rights-service/nanshe/archive/refs/tags/v0.1.0-preview.1.zip">↓ Download source (ZIP)</a>
+<pre><code>cargo test --locked
+cargo run --locked --release</code></pre><small>Extract the ZIP and run these commands with Rust and native build tools. The README and English Wiki are included.</small>
+<div class="links"><a href="https://github.com/tokyo-rights-service/nanshe">GitHub</a><a href="https://github.com/tokyo-rights-service/nanshe/blob/main/wiki/Home.md">Wiki</a></div></div>
+</section>
+</main>
+<footer class="wrap"><small>nanshe · MIT-licensed code. Artwork and logos are excluded.</small><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>

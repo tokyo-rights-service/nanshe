@@ -1,0 +1,28 @@
+# nanshe user guide
+
+Use nanshe when you need one row per store, product, date or other combination of columns. You decide which details to keep. The desktop app works locally and leaves the input file unchanged.
+
+[Website](https://nanshe.rights.tokyo/) · [Download the Windows preview](https://github.com/tokyo-rights-service/nanshe/releases/tag/v0.1.0-preview.1) · [Source code](https://github.com/tokyo-rights-service/nanshe)
+
+## Your first summary
+
+Choose **File → Try sample data**. The source and result appear together. The two highlighted columns are the group keys. Each output row describes one store and product. The remaining columns contain the sum of units, total revenue and number of orders.
+
+| store | product | units_sum | revenue_sum | rows |
+| --- | --- | ---: | ---: | ---: |
+| 01 | Bagel | 99 | 297 | 12 |
+| 01 | Coffee | 96 | 384 | 12 |
+| 01 | Toast | 93 | 465 | 12 |
+
+Clear **product** and aggregate again. Store 01 now occupies one row with 288 units, revenue of 1,146 and 36 orders. Choose **Save new file**. Keep the original if you might need individual orders again.
+
+## Learn more
+
+- [Install the app and choose your language](Installation.md)
+- [Open files and adjust import settings](Opening-files.md)
+- [Browse folders, resize panels and use keyboard shortcuts](Folders-and-shortcuts.md)
+- [Group by several columns or remove duplicates](Grouping.md)
+- [Compare the 24 operations](Metrics.md)
+- [Understand file sizes and save results](Saving-results.md)
+- [Troubleshoot errors and performance](FAQ.md)
+- [Build and test the app](Build-and-test.md)

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>nanshe — 表をまとめて、 ファイルを軽く。</title>
+<meta name="description" content="CSV・TSV を複数の列でグループ化。必要な数字や文字だけを集計して、新しいファイルに保存します。">
+<link rel="canonical" href="https://nanshe.rights.tokyo/">
+<link rel="alternate" hreflang="ja" href="https://nanshe.rights.tokyo/">
+<link rel="alternate" hreflang="en" href="https://nanshe.rights.tokyo/en">
+<link rel="alternate" hreflang="ko" href="https://nanshe.rights.tokyo/ko">
+<link rel="alternate" hreflang="zh-CN" href="https://nanshe.rights.tokyo/zh-CN">
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="style.css">
+<script src="samples.js" defer></script>
+<script src="demo.js" defer></script>
+</head>
+<body id="top">
+<header class="wrap">
+<a href="#top" aria-label="nanshe" class="mark"><span class="art badge"></span><span class="art word"></span></a>
+<nav aria-label="Language"><a href="index.html" lang="ja" hreflang="ja" aria-current="page">日本語</a><a href="en.html" lang="en" hreflang="en">English</a><a href="ko.html" lang="ko" hreflang="ko">한국어</a><a href="zh-CN.html" lang="zh-CN" hreflang="zh-CN">简体中文</a></nav>
+</header>
+<main>
+<section class="wrap hero">
+<div><div class="kicker">CSV &amp; TSV · DESKTOP</div>
+<h1>表をまとめて、<br><em>ファイルを軽く。</em></h1>
+<p>CSV・TSV を複数の列でグループ化。必要な数字や文字だけを集計して、新しいファイルに保存します。</p>
+<div class="actions"><a href="#demo">サンプルで試す　↓</a><a href="#get">入手方法</a></div>
+<small>データは端末内で処理します。元ファイルはそのままです。</small></div>
+<div class="art mascot" role="img" aria-label="nanshe"></div>
+</section>
+<section class="dark" id="demo"><div class="wrap example">
+<div><div class="kicker">ORDERS.CSV</div><h2>108 行を何行にする？</h2><p>お店の注文データで試してみましょう。店舗と商品でまとめると、9 行で販売数と売上がわかります。チェックを外すと、さらに少ない行にまとまります。</p>
+<fieldset><legend>グループキーを選ぶ</legend><label><input type="checkbox" value="store" checked> 店舗</label><label><input type="checkbox" value="product" checked> 商品</label><label><input type="checkbox" value="channel" > 販売経路</label></fieldset>
+<div class="links"><a download href="orders.csv">↓ 元の CSV</a>
+<a id="result" download="orders_summary.csv">↓ 結果の CSV</a></div></div>
+<div class="paper">
+<div class="stats" aria-live="polite"><div><strong>108 → <span id="rows">9</span> 行</strong>
+<br>2,804 B → <span id="bytes">215</span> B</div><b id="percent">-92.3%</b></div>
+<div class="scroll" tabindex="0"><table aria-label="結果の CSV"><thead></thead><tbody></tbody></table></div></div>
+</div></section>
+<section class="wrap guide" id="guide">
+<a href="summary-ja.png"><img src="summary-ja.png" width="1220" height="780" alt="nanshe · 集計から保存まで" loading="lazy"></a>
+<div><div class="kicker">NANSHE · 01 — 03</div><h2>集計から保存まで</h2><ol><li><strong>ファイルを開く</strong><p>ファイルかフォルダをドロップ。左の一覧から CSV・TSV を開き、文字コードと先頭行を確認します。</p></li><li><strong>キーと集計方法を選ぶ</strong><p>列を選んだ順にグループ化。合計、中央値、ユニーク件数、文字列連結など 24 種類から複数指定できます。</p></li><li><strong>サイズを比べて保存</strong><p>「集計する」で全行を処理。行数とバイト数を確認してから「新規ファイルに保存」を選びます。</p></li></ol></div>
+</section>
+<section class="wrap install" id="get"><div><div class="kicker">OPEN SOURCE · RUST</div><h2>nanshe 0.1.0-preview.1</h2><p>Windows 用の未署名テスト版です。実機検証前のため、機密情報を含まないデータのコピーでお試しください。Mac 版は準備中です。</p><div class="links"><a download href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.1/nanshe-0.1.0-preview.1-windows-x64-setup.exe">↓ Windows x64</a><a download href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.1/nanshe-0.1.0-preview.1-windows-x64-setup.exe.sha256">SHA-256</a></div><div class="links"><a download href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.1/nanshe-0.1.0-preview.1-windows-arm64-setup.exe">↓ Windows ARM64</a><a download href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.1/nanshe-0.1.0-preview.1-windows-arm64-setup.exe.sha256">SHA-256</a></div>
+<div class="links"><a href="https://github.com/tokyo-rights-service/nanshe/releases/tag/v0.1.0-preview.1">GitHub Releases</a><a href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.1/SHA256SUMS">SHA256SUMS</a></div></div>
+<div><a class="button" download href="https://github.com/tokyo-rights-service/nanshe/archive/refs/tags/v0.1.0-preview.1.zip">↓ ソースコードを入手 (ZIP)</a>
+<pre><code>cargo test --locked
+cargo run --locked --release</code></pre><small>ZIP を展開し、Rust とビルドツールを用意して実行します。詳細は同梱の README と英語版 Wiki をご覧ください。</small>
+<div class="links"><a href="https://github.com/tokyo-rights-service/nanshe">GitHub</a><a href="https://github.com/tokyo-rights-service/nanshe/blob/main/wiki/Home.md">Wiki</a></div></div>
+</section>
+</main>
+<footer class="wrap"><small>nanshe · コードは MIT ライセンスです。イラスト・ロゴは対象外です。</small><a href="#top">先頭に戻る ↑</a></footer>
+</body>
+</html>
