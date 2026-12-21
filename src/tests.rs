@@ -10,6 +10,26 @@ use encoding_rs::{SHIFT_JIS, UTF_8};
 use std::{fs, path::Path, sync::atomic::Ordering};
 use tempfile::tempdir;
 
+#[test]
+fn welcome_texture_has_clear_edges_and_opaque_details() {
+    let rgba = include_bytes!(concat!(env!("OUT_DIR"), "/mascot.rgba"));
+    let (pixels, remainder) = rgba.as_chunks::<4>();
+    assert!(remainder.is_empty());
+    assert_eq!(pixels.len(), 396 * 600);
+    for (i, pixel) in pixels.iter().enumerate() {
+        let (x, y) = (i % 396, i / 396);
+        if x == 0 || x == 395 || y == 0 || y == 599 {
+            assert_eq!(*pixel, [0; 4], "edge at {x},{y}");
+        }
+        assert!(pixel[..3].iter().all(|&channel| channel <= pixel[3]));
+    }
+    let alpha = |x: usize, y: usize| pixels[y * 396 + x][3];
+    assert_eq!(alpha(192, 152), 255); // face
+    assert_eq!(alpha(268, 214), 255); // light table cell
+    assert_eq!(alpha(156, 494), 255); // shadow
+    assert_eq!(alpha(72, 471), 0); // gap between the bird's legs
+}
+
 fn csv() -> Import {
     Import {
         format: Format::Csv,

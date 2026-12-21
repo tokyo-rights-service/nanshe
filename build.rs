@@ -1,7 +1,7 @@
 mod windows_resource;
 
 use image::{
-    ExtendedColorType,
+    ExtendedColorType, Rgba, RgbaImage,
     codecs::ico::{IcoEncoder, IcoFrame},
     imageops::{FilterType, crop_imm, resize},
 };
@@ -22,8 +22,9 @@ fn main() {
     );
 
     // The left panel contains the full mascot and the original wordmark.
-    let panel = crop_imm(&sheet, 41, 10, 792, 1200).to_image();
-    let mascot = resize(&panel, 396, 600, FilterType::Lanczos3);
+    let mut panel = crop_imm(&sheet, 41, 10, 792, 1200).to_image();
+    prepare_welcome_art(&mut panel);
+    let mascot = resize(&panel, 396, 600, FilterType::Triangle);
     fs::write(out.join("mascot.rgba"), mascot.as_raw()).unwrap();
 
     // Pack the lower-right app badge with transparent corners for desktop launchers.
@@ -56,5 +57,46 @@ fn main() {
             .encode_images(&frames)
             .unwrap();
         windows_resource::embed(&ico);
+    }
+}
+
+// Premultiply at full resolution to avoid a cream fringe when downsampling.
+fn prepare_welcome_art(panel: &mut RgbaImage) {
+    const LOGO_Y: u32 = 1006;
+    const SHADOW_Y: u32 = 945;
+    // Only remove paper reachable from the outside. The tables, face and
+    // clothing contain similar colors enclosed by the brown outlines.
+    // The bird and the shadow enclose two more patches of paper.
+    let mut stack = vec![(0_u32, 0_u32), (145, 942), (191, 941)];
+    while let Some((x, y)) = stack.pop() {
+        if y >= LOGO_Y || x >= panel.width() {
+            continue;
+        }
+        let pixel = &mut panel[(x, y)];
+        if pixel[3] != 255 || pixel[2] < 70 {
+            continue;
+        }
+        if pixel[2] >= 217 {
+            *pixel = Rgba([0; 4]);
+            stack.extend([
+                (x.wrapping_sub(1), y),
+                (x + 1, y),
+                (x, y.wrapping_sub(1)),
+                (x, y + 1),
+            ]);
+        } else if y < SHADOW_Y {
+            // Estimate the paper contribution between brown ink (blue ~30)
+            // and paper (blue ~230). Keep the pale shadow below the feet.
+            let paper = (u16::from(pixel[2] - 30) * 255 / 200) as u8;
+            for channel in &mut pixel.0 {
+                *channel = channel.saturating_sub(paper);
+            }
+        }
+    }
+
+    // Store the single-color lettering as a mask for theme-aware tinting.
+    for pixel in panel.rows_mut().skip(LOGO_Y as usize).flatten() {
+        let alpha = u16::from(227_u8.saturating_sub(pixel[2])) * 255 / 214;
+        *pixel = Rgba([alpha.min(255) as u8; 4]);
     }
 }

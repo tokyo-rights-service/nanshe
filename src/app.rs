@@ -416,13 +416,6 @@ impl Desktop {
                     .insert(TextStyle::Body, FontId::proportional(14.));
             });
         }
-        let texture = |name, size, data: &[u8]| {
-            ctx.load_texture(
-                name,
-                ColorImage::from_rgba_unmultiplied(size, data),
-                TextureOptions::LINEAR,
-            )
-        };
         let (patterns, error) = match Patterns::load(languages.config_dir()) {
             Ok(patterns) => (patterns, String::new()),
             Err(e) => (
@@ -446,15 +439,21 @@ impl Desktop {
             tabs: vec![],
             active: 0,
             error,
-            icon: texture(
+            icon: ctx.load_texture(
                 "icon",
-                [256, 256],
-                include_bytes!(concat!(env!("OUT_DIR"), "/icon.rgba")),
+                ColorImage::from_rgba_unmultiplied(
+                    [256, 256],
+                    include_bytes!(concat!(env!("OUT_DIR"), "/icon.rgba")),
+                ),
+                TextureOptions::LINEAR,
             ),
-            mascot: texture(
+            mascot: ctx.load_texture(
                 "mascot",
-                [396, 600],
-                include_bytes!(concat!(env!("OUT_DIR"), "/mascot.rgba")),
+                ColorImage::from_rgba_premultiplied(
+                    [396, 600],
+                    include_bytes!(concat!(env!("OUT_DIR"), "/mascot.rgba")),
+                ),
+                TextureOptions::LINEAR,
             ),
         };
         for path in std::env::args_os().skip(1) {
@@ -559,6 +558,25 @@ impl Desktop {
             }
         }
     }
+    fn welcome_art(&self, ui: &mut Ui, height: f32) {
+        let (rect, _) = ui.allocate_exact_size(vec2(height * 0.66, height), Sense::hover());
+        let wordmark = if ui.visuals().dark_mode {
+            colors(ui).ink
+        } else {
+            Color32::from_rgb(98, 29, 10)
+        };
+        // The wordmark begins at row 1006 of the 1200px panel in build.rs.
+        let split = 1006. / 1200.;
+        for (top, bottom, tint) in [(0., split, Color32::WHITE), (split, 1., wordmark)] {
+            let uv = Rect::from_min_max(pos2(0., top), pos2(1., bottom));
+            let target = Rect::from_min_max(
+                rect.lerp_inside(uv.min.to_vec2()),
+                rect.lerp_inside(uv.max.to_vec2()),
+            );
+            ui.painter().image(self.mascot.id(), target, uv, tint);
+        }
+    }
+
     fn welcome(&mut self, ui: &mut Ui) {
         let h = (ui.available_height() - 54.)
             .min(490.)
@@ -566,7 +584,7 @@ impl Desktop {
         ui.add_space((ui.available_height() - h) * 0.45);
         ui.horizontal(|ui|{
      ui.add_space(((ui.available_width()-h*0.66-435.)/2.).max(0.));
-     ui.image((self.mascot.id(),vec2(h*0.66,h)));
+     self.welcome_art(ui, h);
      ui.add_space(22.);
      ui.allocate_ui_with_layout(vec2(ui.available_width().min(390.),h),Layout::top_down(Align::Min),|ui|{
        ui.add_space(h*0.15);

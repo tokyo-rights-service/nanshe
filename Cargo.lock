@@ -1683,7 +1683,7 @@ dependencies = [
 
 [[package]]
 name = "nanshe"
-version = "0.1.0-preview.2"
+version = "0.1.0-preview.3"
 dependencies = [
  "anyhow",
  "csv",

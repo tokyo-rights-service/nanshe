@@ -13,7 +13,7 @@ export CARGO_TARGET_AARCH64_PC_WINDOWS_GNULLVM_LINKER=aarch64-w64-mingw32-clang
 export NANSHE_PUBLIC_RELEASE=1
 bash packaging/windows.sh x64
 bash packaging/windows.sh arm64
-(cd builds/0.1.0-preview.2 && sha256sum -c *.exe.sha256)
+(cd builds/0.1.0-preview.3 && sha256sum -c *.exe.sha256)
 ```
 
 Each installer includes a native application executable, the license and target-specific notices. Setup uses a common x86 bootstrapper. Verify the application architecture separately from the bootstrapper. Both installers are unsigned. Before distribution test installation, launch, updates and removal in separate clean Windows environments. Check all four languages, the sample, a destination collision and an input file with a non-ASCII name.
@@ -34,6 +34,6 @@ The notices script reads the locked dependency graph from Cargo's local registry
 
 ## Windows preview candidate
 
-After building both installers, run `python3 tools/preview.py --windows`. This verifies their hashes and stages the preview under `builds/<version>/`. Serve the staged site over loopback HTTP to exercise the downloads. For this version, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory builds/0.1.0-preview.2/site` and open [the local preview](http://127.0.0.1:8000/). Direct file URLs can prevent browser downloads. The versioned site archive carries the installers, their checksums and the source download. The sibling Wiki archive is for the separate GitHub Wiki repository. Publish both installers, their individual .sha256 files and SHA256SUMS. SHA256SUMS covers both installers.
+After building both installers, run `python3 tools/preview.py --windows`. This verifies their hashes and stages the preview under `builds/<version>/`. Serve the staged site over loopback HTTP to exercise the downloads. For this version, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory builds/0.1.0-preview.3/site` and open [the local preview](http://127.0.0.1:8000/). Direct file URLs can prevent browser downloads. The versioned site archive carries the installers, their checksums and the source download. The sibling Wiki archive is for the separate GitHub Wiki repository. Publish both installers, their individual .sha256 files and SHA256SUMS. SHA256SUMS covers both installers.
 
 Before publishing, validate both installers on native Windows, including an upgrade and removal. Check the release notes and all four download pages together. No script creates a GitHub release or publishes a site.
