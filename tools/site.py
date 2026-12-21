@@ -137,7 +137,17 @@ def build_pages(directory=site, offline=False):
 <p>{t[2]}</p>
 <div class="actions"><a href="#demo">{t[3]}　↓</a><a href="#get">{t[4]}</a></div>
 <small>{t[5]}</small></div>
-<div class="art mascot" role="img" aria-label="nanshe"></div>
+<svg class="mascot" viewBox="46 8 740 1007" role="img" aria-label="nanshe">
+  <defs>
+    <filter id="paper-alpha" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feColorMatrix values="1 0 0 0 0
+                             0 1 0 0 0
+                             0 0 1 0 0
+                             0 0 -20 17.8 0"/>
+    </filter>
+  </defs>
+  <image href="nanshe.png" width="1254" height="1254"/>
+</svg>
 </section>
 <section class="dark" id="demo"><div class="wrap example">
 <div><div class="kicker">ORDERS.CSV</div><h2>{t[6]}</h2><p>{t[7]}</p>

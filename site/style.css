@@ -12,11 +12,13 @@ nav a,.actions a,.mark{text-decoration:none}
 nav a[aria-current]{font-weight:750;color:var(--rust);box-shadow:0 2px}
 .mark{gap:10px}
 .art{display:block;background-image:url(nanshe.png);background-repeat:no-repeat}
+/* The cream paper has blue >= 228. Fade it out above 214 without tinting the ink. */
+.mascot,.word{filter:url(#paper-alpha)}
 .badge{width:42px;aspect-ratio:1;background-size:407%;background-position:91% 69.4%;border-radius:28%}
 .word{width:127px;aspect-ratio:4.12;background-size:171%;background-position:13.3% 94.3%}
 .hero,.guide,.example,.install{display:grid;grid-template-columns:1.12fr 1fr;align-items:center;gap:5%}
 .hero{padding:42px 0 60px}
-.mascot{width:100%;max-width:430px;justify-self:center;aspect-ratio:740/992;background-size:169.46%;background-position:8.9% 7%}
+.mascot{width:100%;max-width:430px;justify-self:center;overflow:hidden}
 .kicker{font-size:13px;font-weight:800;letter-spacing:.14em;color:var(--rust);display:flex;align-items:center;gap:12px}
 .kicker:before{content:"";background:#e19035;height:3px;width:32px}
 h1,h2,p{margin:0}
