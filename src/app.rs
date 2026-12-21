@@ -2,6 +2,7 @@ use crate::{
     aggregate::{Metric, Op},
     fonts::setup_fonts,
     i18n::{self, Languages},
+    patterns::Patterns,
     table::*,
 };
 use eframe::egui::{self, *};
@@ -16,11 +17,31 @@ use tempfile::NamedTempFile;
 
 #[path = "chrome.rs"]
 mod chrome;
+#[path = "columns.rs"]
+mod columns;
+use columns::Editor;
 #[path = "folders.rs"]
 mod folders;
 #[path = "icons.rs"]
 mod icons;
 use chrome::{Chrome, Command};
+
+fn format_count(value: u64) -> String {
+    let mut digits = value.to_string();
+    let len = digits.len();
+    for offset in (3..len).step_by(3) {
+        digits.insert(len - offset, ',');
+    }
+    digits
+}
+
+#[test]
+fn row_counts_group_digits_without_units() {
+    assert_eq!(format_count(0), "0");
+    assert_eq!(format_count(999), "999");
+    assert_eq!(format_count(1_000), "1,000");
+    assert_eq!(format_count(1_000_012), "1,000,012");
+}
 
 const INK: Color32 = Color32::from_rgb(66, 42, 36);
 const RUST: Color32 = Color32::from_rgb(165, 57, 28);
@@ -38,7 +59,6 @@ struct Colors {
     line: Color32,
     alt: Color32,
     selected: Color32,
-    success: Color32,
     green: Color32,
 }
 fn colors(ui: &Ui) -> Colors {
@@ -57,7 +77,6 @@ fn theme_colors(dark: bool) -> Colors {
             line: rgb(84, 68, 62),
             alt: rgb(41, 36, 34),
             selected: rgb(102, 56, 36),
-            success: rgb(29, 65, 54),
             green: rgb(114, 226, 181),
         }
     } else {
@@ -71,7 +90,6 @@ fn theme_colors(dark: bool) -> Colors {
             line: LINE,
             alt: rgb(255, 251, 247),
             selected: rgb(255, 222, 185),
-            success: rgb(233, 247, 239),
             green: GREEN,
         }
     }
@@ -122,12 +140,18 @@ struct Tab {
     redo: Vec<Plan>,
     search: Option<String>,
     focus_search: bool,
-    scroll_add: bool,
+    mapped: Vec<Option<Plan>>,
+    pattern_name: Option<String>,
+    split: f32,
     copy_number: usize,
 }
 impl Tab {
-    fn new(path: PathBuf, sample: Option<NamedTempFile>) -> Self {
-        let format = Format::for_path(&path);
+    fn new(
+        path: PathBuf,
+        format: Format,
+        sample: Option<NamedTempFile>,
+        patterns: &Patterns,
+    ) -> Self {
         let mut tab = Self {
             path,
             sample: sample.map(Arc::new),
@@ -146,15 +170,17 @@ impl Tab {
             job: None,
             error: String::new(),
             saved: None,
-            view: Command::Input,
+            view: Command::Columns,
             undo: vec![],
             redo: vec![],
             search: None,
             focus_search: false,
-            scroll_add: false,
+            mapped: vec![],
+            pattern_name: None,
+            split: 0.48,
             copy_number: 1,
         };
-        tab.reload();
+        tab.reload(patterns);
         tab
     }
     fn name(&self) -> String {
@@ -192,14 +218,11 @@ impl Tab {
             redo: vec![],
             search: None,
             focus_search: false,
-            scroll_add: false,
+            mapped: self.mapped.clone(),
+            pattern_name: self.pattern_name.clone(),
+            split: self.split,
             copy_number: 1,
         }
-    }
-    fn add_metric(&mut self) {
-        let col = self.plan.metrics.last().map_or(0, |m| m.col);
-        self.plan.metrics.push(Metric::new(col, Op::Sum));
-        self.scroll_add = true;
     }
     fn changed(&mut self, before: Plan) {
         if self.plan == before {
@@ -224,27 +247,42 @@ impl Tab {
         }
     }
     fn invalidate(&mut self) {
-        self.view = Command::Input;
+        self.view = Command::Columns;
         self.report = None;
         self.saved = None;
         self.error.clear()
     }
-    fn reload(&mut self) {
+    fn reload(&mut self, patterns: &Patterns) {
         self.invalidate();
         self.undo.clear();
         self.redo.clear();
         self.search = None;
+        self.mapped.clear();
         let old = self.source.take();
         match Source::open(self.path.clone(), self.options) {
             Ok(src) => {
-                if old.is_none_or(|s| s.preview.headers != src.preview.headers) {
-                    self.plan = Plan {
+                let changed = old.is_none_or(|s| {
+                    s.options.header != src.options.header
+                        || s.preview.headers != src.preview.headers
+                        || s.original_headers != src.original_headers
+                });
+                self.source = Some(Arc::new(src));
+                self.map_patterns(patterns);
+                if changed {
+                    let auto = patterns
+                        .items
+                        .iter()
+                        .zip(&self.mapped)
+                        .find_map(|(p, plan)| {
+                            plan.as_ref().filter(|_| p.auto).map(|plan| (p, plan))
+                        });
+                    self.pattern_name = auto.map(|(p, _)| p.name.clone());
+                    self.plan = auto.map(|(_, plan)| plan.clone()).unwrap_or(Plan {
                         keys: vec![],
-                        metrics: vec![Metric::new(0, Op::Rows)],
+                        metrics: vec![],
                         output: self.options.format,
-                    };
+                    });
                 }
-                self.source = Some(Arc::new(src))
             }
             Err(e) => self.error = format!("{e:#}"),
         }
@@ -329,201 +367,6 @@ impl Tab {
             self.job = None;
         }
     }
-    fn sidebar(&mut self, ui: &mut Ui) {
-        ui.spacing_mut().scroll = egui::style::ScrollStyle::thin();
-        ui.set_width(ui.available_width());
-        let previous = self.options;
-        ui.horizontal(|ui| {
-            title(
-                ui,
-                "file-text",
-                tr!("読込設定", "Import", "导入设置", "가져오기"),
-            )
-        });
-        ui.horizontal(|ui| {
-            format_picker(ui, &mut self.options.format);
-            ComboBox::from_id_salt("encoding")
-                .selected_text(self.options.encoding.name())
-                .show_ui(ui, |ui| {
-                    for e in [UTF_8, SHIFT_JIS, GBK, EUC_KR] {
-                        ui.selectable_value(&mut self.options.encoding, e, e.name());
-                    }
-                });
-        });
-        ui.horizontal(|ui| {
-            ui.checkbox(
-                &mut self.options.header,
-                tr!(
-                    "先頭行を列名にする",
-                    "First row as headers",
-                    "首行为列名",
-                    "첫 행을 열 이름으로"
-                ),
-            );
-            if ui
-                .button(tr!("再読込", "Reload", "重新加载", "다시 열기"))
-                .clicked()
-                || previous != self.options
-            {
-                self.reload()
-            }
-        });
-        ui.separator();
-        let Some(source) = &self.source else { return };
-        let headers = &source.preview.headers;
-        let before = self.plan.clone();
-        let plan = &mut self.plan;
-        ui.horizontal(|ui| {
-            title(
-                ui,
-                "key",
-                tr!("グループキー", "Group by", "分组列", "그룹 키"),
-            );
-            ui.weak(plan.keys.len().to_string());
-            if !plan.keys.is_empty()
-                && ui
-                    .small_button(tr!("解除", "Clear", "清除", "지우기"))
-                    .clicked()
-            {
-                plan.keys.clear()
-            }
-        });
-        if let Some(query) = &mut self.search {
-            let close = ui
-                .horizontal(|ui| {
-                    let r = ui.add(
-                        TextEdit::singleline(query)
-                            .desired_width(ui.available_width() - 50.)
-                            .hint_text(Command::Find.title()),
-                    );
-                    if self.focus_search {
-                        r.request_focus();
-                        r.scroll_to_me(Some(Align::Center));
-                        self.focus_search = false;
-                    }
-                    ui.button("×")
-                        .on_hover_text(Command::ClearFind.title())
-                        .clicked()
-                        || (r.lost_focus() && ui.input(|i| i.key_pressed(Key::Escape)))
-                })
-                .inner;
-            if close {
-                self.search = None
-            }
-        }
-        let filter = self.search.as_deref().unwrap_or("").to_lowercase();
-        ScrollArea::vertical()
-            .id_salt(("keys", &filter))
-            .max_height(166.)
-            .auto_shrink([false, true])
-            .show(ui, |ui| {
-                for (i, col) in headers.iter().enumerate() {
-                    if !filter.is_empty() && !col.to_lowercase().contains(&filter) {
-                        continue;
-                    }
-                    let order = plan.keys.iter().position(|k| *k == i);
-                    let mut selected = order.is_some();
-                    let prefix = order.map_or("   ".into(), |x| format!("{}.", x + 1));
-                    if ui
-                        .add(Checkbox::new(&mut selected, format!("{prefix}  {col}")))
-                        .changed()
-                    {
-                        if selected {
-                            plan.keys.push(i)
-                        } else {
-                            plan.keys.retain(|k| *k != i)
-                        }
-                    }
-                }
-            });
-        if plan.keys.is_empty() {
-            ui.weak(tr!(
-                "未選択なら表全体を集計",
-                "Leave empty for a grand total",
-                "不选择则汇总全表",
-                "선택하지 않으면 전체 표 집계"
-            ));
-        }
-        ui.separator();
-        ui.horizontal(|ui| {
-            title(
-                ui,
-                "sigma",
-                tr!("集計方法", "Metrics", "统计方式", "집계 방식"),
-            );
-            if ui
-                .button(tr!("+ 追加", "+ Add", "+ 添加", "+ 추가"))
-                .clicked()
-            {
-                let col = plan.metrics.last().map_or(0, |m| m.col);
-                plan.metrics.push(Metric::new(col, Op::Sum));
-                self.scroll_add = true;
-            }
-        });
-        let mut remove = None;
-        for (i, m) in plan.metrics.iter_mut().enumerate() {
-            ui.push_id(i, |ui| {
-                ui.horizontal(|ui| {
-                    ComboBox::from_id_salt("op")
-                        .width(140.)
-                        .truncate()
-                        .selected_text(m.op.label())
-                        .show_ui(ui, |ui| {
-                            for &op in Op::ALL {
-                                ui.selectable_value(&mut m.op, op, op.label());
-                            }
-                        });
-                    if m.op != Op::Rows {
-                        ComboBox::from_id_salt("col")
-                            .width((ui.available_width() - 36.).max(72.))
-                            .truncate()
-                            .selected_text(&headers[m.col])
-                            .show_ui(ui, |ui| {
-                                for (j, name) in headers.iter().enumerate() {
-                                    ui.selectable_value(&mut m.col, j, name);
-                                }
-                            });
-                    }
-                    if ui.button("×").clicked() {
-                        remove = Some(i)
-                    }
-                });
-                if m.op == Op::Percentile {
-                    ui.add(Slider::new(&mut m.percentile, 0..=100).suffix("%"));
-                }
-                if matches!(m.op, Op::Join | Op::Unique) {
-                    ui.horizontal(|ui| {
-                        ui.label(tr!("区切り", "Separator", "分隔符", "구분자"));
-                        ui.text_edit_singleline(&mut m.separator);
-                    });
-                }
-                ui.horizontal(|ui| {
-                    ui.weak(tr!("出力名", "Name", "列名", "이름"));
-                    let hint = m.name(headers);
-                    ui.add(
-                        TextEdit::singleline(&mut m.alias)
-                            .hint_text(hint)
-                            .desired_width(f32::INFINITY),
-                    );
-                });
-                ui.add_space(5.);
-            });
-        }
-        if let Some(i) = remove {
-            plan.metrics.remove(i);
-        }
-        ui.separator();
-        ui.horizontal(|ui| {
-            title(ui, "save", tr!("出力", "Output", "输出", "출력"));
-            format_picker(ui, &mut plan.output);
-            ui.weak("UTF-8");
-        });
-        if self.scroll_add {
-            ui.scroll_to_cursor(Some(Align::BOTTOM));
-            self.scroll_add = false;
-        }
-        self.changed(before);
-    }
 }
 
 fn format_picker(ui: &mut Ui, f: &mut Format) {
@@ -533,6 +376,8 @@ fn format_picker(ui: &mut Ui, f: &mut Format) {
 
 pub struct Desktop {
     chrome: Chrome,
+    patterns: Patterns,
+    editor: Option<Editor>,
     languages: Languages,
     tabs: Vec<Tab>,
     active: usize,
@@ -578,12 +423,29 @@ impl Desktop {
                 TextureOptions::LINEAR,
             )
         };
+        let (patterns, error) = match Patterns::load(languages.config_dir()) {
+            Ok(patterns) => (patterns, String::new()),
+            Err(e) => (
+                Patterns::default(),
+                format!(
+                    "{} · {e:#}",
+                    tr!(
+                        "パターンを読み込めません",
+                        "Could not load patterns",
+                        "无法加载模式",
+                        "패턴을 불러올 수 없습니다"
+                    )
+                ),
+            ),
+        };
         let mut app = Self {
+            patterns,
+            editor: None,
             chrome: Chrome::new(languages.width()),
             languages,
             tabs: vec![],
             active: 0,
-            error: String::new(),
+            error,
             icon: texture(
                 "icon",
                 [256, 256],
@@ -600,6 +462,23 @@ impl Desktop {
         }
         app
     }
+    fn open_from_folder(&mut self, path: PathBuf) {
+        self.error.clear();
+        if !folder_candidate(&path) && !self.tabs.iter().any(|t| t.path == path) {
+            self.error = format!(
+                "{} · {}",
+                path.file_name().unwrap_or_default().to_string_lossy(),
+                tr!(
+                    "この拡張子はフォルダから開けません。区切りテキストの場合は「ファイル」→「すべてのファイルから選択」を使ってください。",
+                    "This extension cannot be opened from Folders. For delimited text, use File → Open from all files.",
+                    "无法从文件夹打开此扩展名。对于分隔文本，请选择“文件”→“从所有文件中选择”。",
+                    "폴더에서 이 확장자를 열 수 없습니다. 구분된 텍스트라면 파일 → 모든 파일에서 선택을 사용하세요."
+                )
+            );
+            return;
+        }
+        self.open(path)
+    }
     fn open(&mut self, path: PathBuf) {
         let path = path.canonicalize().unwrap_or(path);
         if path.is_dir() {
@@ -607,27 +486,49 @@ impl Desktop {
             self.chrome.folders_hidden = false;
             return;
         }
-        self.chrome.reveal_tab = true;
         if let Some(i) = self.tabs.iter().position(|t| t.path == path) {
+            self.chrome.reveal_tab = true;
             if self.tabs.get(self.active).is_none_or(|t| t.path != path) {
                 self.active = i
             }
             return;
         }
+        let format = match Format::detect(&path) {
+            Ok(format) => format,
+            Err(e) => {
+                self.error = format!(
+                    "{} · {e:#}",
+                    path.file_name().unwrap_or_default().to_string_lossy()
+                );
+                return;
+            }
+        };
+        self.chrome.reveal_tab = true;
         self.active = self.tabs.len();
-        self.tabs.push(Tab::new(path, None))
+        self.tabs.push(Tab::new(path, format, None, &self.patterns))
     }
-    fn browse(&mut self) {
-        if let Some(paths) = rfd::FileDialog::new()
-            .add_filter("CSV / TSV", &["csv", "tsv"])
-            .pick_files()
-        {
+    fn browse(&mut self, all_files: bool) {
+        let mut dialog = rfd::FileDialog::new();
+        if !all_files {
+            dialog = dialog.add_filter("CSV / TSV / TXT", &INPUT_EXTENSIONS);
+            // AppKit merges filters. The unfiltered menu command works there too.
+            #[cfg(not(target_os = "macos"))]
+            {
+                dialog = dialog.add_filter(
+                    tr!("すべてのファイル", "All files", "所有文件", "모든 파일"),
+                    &["*"],
+                );
+            }
+        }
+        if let Some(paths) = dialog.pick_files() {
+            self.error.clear();
             for path in paths {
                 self.open(path)
             }
         }
     }
     fn sample(&mut self) {
+        self.error.clear();
         let create = || -> std::io::Result<NamedTempFile> {
             let mut f = NamedTempFile::new()?;
             f.write_all(include_bytes!("../examples/orders.csv"))?;
@@ -635,7 +536,7 @@ impl Desktop {
         };
         match create() {
             Ok(f) => {
-                let mut tab = Tab::new(f.path().into(), Some(f));
+                let mut tab = Tab::new(f.path().into(), Format::Csv, Some(f), &self.patterns);
                 tab.plan.keys = vec![0, 1];
                 tab.plan.metrics = vec![
                     Metric::new(2, Op::Sum),
@@ -671,12 +572,11 @@ impl Desktop {
        ui.add_space(h*0.15);
        ui.label(RichText::new(tr!("集計して、ファイルを軽く。","Smaller files, row by row.","汇总数据，精简文件。","집계로 파일을 가볍게.")).size((ui.available_width()/14.).clamp(16.,26.)).strong().color(colors(ui).accent));
        ui.add_space(10.);
-       ui.label(tr!("CSV・TSV をここにドロップ。複数の列でまとめて、必要な集計だけを新しいファイルに保存できます。","Drop CSV or TSV files here. Group rows by one or more columns and save the totals in a new file.","将 CSV 或 TSV 拖到此处。按多列分组，将需要的汇总数据另存为新文件。","CSV 또는 TSV 파일을 여기에 놓으세요. 여러 열로 그룹화하고 필요한 집계만 새 파일에 저장합니다."));
+       ui.label(tr!("CSV・TSV・TXT をここにドロップ。複数の列でまとめて、必要な集計だけを新しいファイルに保存できます。","Drop CSV, TSV or TXT files here. Group rows by one or more columns and save the totals in a new file.","将 CSV、TSV 或 TXT 拖到此处。按多列分组，将需要的汇总数据另存为新文件。","CSV, TSV 또는 TXT 파일을 여기에 놓으세요. 여러 열로 그룹화하고 필요한 집계만 새 파일에 저장합니다."));
        ui.add_space(18.);
-       if ui.add(primary(tr!("ファイルを開く","Open files","打开文件","파일 열기"))).clicked(){self.browse()}
+       if ui.add(primary(Command::Open.title())).clicked(){self.dispatch(Command::Open)}
        if ui.button(Command::Folder.title()).clicked(){self.dispatch(Command::Folder)}
        if ui.button(Command::Sample.title()).clicked(){self.sample()}
-       ui.colored_label(RUST,&self.error);
      });
    });
     }
@@ -687,7 +587,14 @@ impl eframe::App for Desktop {
         for tab in &mut self.tabs {
             tab.poll(ctx)
         }
-        for file in ctx.input(|i| i.raw.dropped_files.clone()) {
+        let dropped = ctx.input(|i| i.raw.dropped_files.clone());
+        if !dropped.is_empty() && self.editor.is_none() {
+            self.error.clear();
+        }
+        for file in dropped {
+            if self.editor.is_some() {
+                break;
+            }
             if let Some(path) = file.path {
                 self.open(path)
             }
@@ -702,6 +609,22 @@ impl eframe::App for Desktop {
         }
         self.header(ctx);
         let c = theme_colors(ctx.style().visuals.dark_mode);
+        if !self.error.is_empty() {
+            TopBottomPanel::top("open_error")
+                .frame(bar(c.alt))
+                .show(ctx, |ui| {
+                    ui.horizontal_wrapped(|ui| {
+                        if ui
+                            .small_button("×")
+                            .on_hover_text(tr!("閉じる", "Dismiss", "关闭", "닫기"))
+                            .clicked()
+                        {
+                            self.error.clear();
+                        }
+                        ui.colored_label(c.accent, &self.error);
+                    });
+                });
+        }
         if let Some(tab) = self.tabs.get_mut(self.active) {
             TopBottomPanel::bottom("status")
                 .frame(bar(c.surface))
@@ -715,7 +638,7 @@ impl eframe::App for Desktop {
                                 ui.label(format!(
                                     "{}  {}",
                                     tr!("集計中", "Processing", "处理中", "집계 중"),
-                                    job.progress.rows.load(Ordering::Relaxed)
+                                    format_count(job.progress.rows.load(Ordering::Relaxed))
                                 ));
                                 if ui.button(Command::Stop.title()).clicked() {
                                     job.progress.cancel.store(true, Ordering::Relaxed)
@@ -734,149 +657,28 @@ impl eframe::App for Desktop {
                             ),
                         );
                     } else {
-                        ui.horizontal(|ui| {
-                            ui.label(format!(
-                                "{}  {}  ·  {}  ·  {} B",
-                                tr!(
-                                    "プレビュー上限",
-                                    "Preview limit",
-                                    "预览上限",
-                                    "미리보기 한도"
-                                ),
-                                LIMIT,
-                                tab.options.encoding.name(),
-                                tab.source.as_ref().map_or(0, |s| s.bytes)
-                            ));
-                            ui.separator();
-                            ui.weak(tr!(
-                                "集計・保存は全行が対象です",
-                                "Aggregation and export include all rows",
-                                "汇总和保存包含所有行",
-                                "집계 및 저장은 모든 행을 포함합니다"
-                            ));
-                        });
+                        tab.status(ui, &self.patterns);
                     }
                 });
-            if !self.chrome.hidden {
-                SidePanel::left("config")
-                    .default_width(325.)
-                    .width_range(300.0..=(ctx.available_rect().width() - 320.).clamp(300., 480.))
-                    .frame(bar(c.alt))
-                    .show(ctx, |ui| {
-                        ui.add_enabled_ui(tab.job.is_none(), |ui| {
-                            ScrollArea::vertical()
-                                .id_salt(("settings", self.active))
-                                .show(ui, |ui| tab.sidebar(ui));
-                        });
-                    });
-            }
             CentralPanel::default().frame(bar(c.paper)).show(ctx, |ui| {
-                let Some(src) = &tab.source else {
-                    ui.colored_label(c.accent, &tab.error);
-                    return;
-                };
-                let keys = &tab.plan.keys;
-                let h = ui.available_height();
-                if tab.view != Command::Output {
-                    ui.horizontal(|ui| {
-                        title(
-                            ui,
-                            "table-2",
-                            tr!("元データ", "Source", "源数据", "원본 데이터"),
-                        );
-                        ui.add(
-                            Label::new(
-                                RichText::new(format!(
-                                    "{}   /   {}",
-                                    tab.name(),
-                                    src.options.format.ext().to_uppercase()
-                                ))
-                                .color(c.muted),
-                            )
-                            .truncate(),
-                        )
-                        .on_hover_text(tab.name());
-                    });
-                    grid(
-                        ui,
-                        &src.preview,
-                        keys,
-                        if tab.view == Command::Split {
-                            h * 0.36
-                        } else {
-                            if tab.report.is_some() {
-                                h - 36.
-                            } else {
-                                h - 75.
+                ui.push_id(self.active, |ui| {
+                    if tab.view == Command::Columns || tab.source.is_none() {
+                        ui.add_enabled_ui(tab.job.is_none(), |ui| {
+                            if let Some(editor) = tab.columns(ui, &self.patterns) {
+                                self.editor = Some(editor);
                             }
-                        },
-                        "input",
-                    );
-                    ui.add_space(5.);
-                }
-                if let Some(r) = &tab.report
-                    && tab.view != Command::Input
-                {
-                    let delta = 100. * (r.bytes as f64 / src.bytes as f64 - 1.);
-                    Frame::new()
-                        .fill(if delta < 0. { c.success } else { c.surface })
-                        .inner_margin(10)
-                        .show(ui, |ui| {
-                            ui.set_width(ui.available_width());
-                            ui.horizontal_wrapped(|ui| {
-                                ui.strong(format!(
-                                    "{}   {} → {}",
-                                    tr!("行数", "Rows", "行数", "행 수"),
-                                    r.count,
-                                    r.groups
-                                ));
-                                ui.separator();
-                                ui.label(format!("{} B  →  {} B", src.bytes, r.bytes));
-                                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                                    ui.label(
-                                        RichText::new(format!("{delta:+.1}%"))
-                                            .size(20.)
-                                            .strong()
-                                            .color(if delta < 0. { c.green } else { c.accent }),
-                                    );
-                                });
-                            });
                         });
-                    ui.horizontal(|ui| {
-                        title(
-                            ui,
-                            "summary",
-                            tr!("集計結果", "Summary", "汇总结果", "집계 결과"),
-                        );
-                        ui.weak(format!(
-                            "UTF-8   /   {}",
-                            tab.plan.output.ext().to_uppercase()
-                        ));
-                    });
-                    grid(
-                        ui,
-                        &r.preview,
-                        &(0..keys.len()).collect::<Vec<_>>(),
-                        ui.available_height() - 2.,
-                        "result",
-                    );
-                } else if tab.job.is_none() && tab.report.is_none() {
-                    ui.colored_label(
-                        c.muted,
-                        tr!(
-                            "キーと集計方法を選んで「集計する」を押してください。",
-                            "Choose keys and metrics, then select Aggregate.",
-                            "选择分组列和统计方式后点击开始汇总。",
-                            "키와 집계 방식을 선택한 후 집계 실행을 누르세요."
-                        ),
-                    );
-                }
+                    } else {
+                        tab.results(ui);
+                    }
+                });
             });
         } else {
             CentralPanel::default()
                 .frame(bar(c.surface))
                 .show(ctx, |ui| self.welcome(ui));
         }
+        self.show_editor(ctx);
     }
 }
 

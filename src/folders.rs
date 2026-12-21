@@ -1,5 +1,5 @@
 //! Read-only navigation. Each window owns its expansion, filter and pending scan.
-use super::icons;
+use super::{folder_candidate, icons};
 use eframe::egui::{self, Align, Color32, Key, Layout, Modifiers, Rect, Sense, Ui, vec2};
 use std::{
     collections::HashSet,
@@ -29,12 +29,6 @@ impl Entry {
             .unwrap_or(self.path.as_os_str())
             .to_string_lossy()
     }
-}
-
-fn supported(path: &Path) -> bool {
-    path.extension()
-        .and_then(|s| s.to_str())
-        .is_some_and(|s| ["csv", "tsv"].iter().any(|ext| s.eq_ignore_ascii_case(ext)))
 }
 
 #[cfg(windows)]
@@ -71,7 +65,7 @@ fn children(parent: &Entry) -> std::io::Result<Vec<Entry>> {
         }
         let kind = item.file_type()?;
         // Only list regular files and directories, skipping symlink entries.
-        if kind.is_dir() || kind.is_file() && supported(&item.path()) {
+        if kind.is_dir() || kind.is_file() {
             entries.push(Entry {
                 path: item.path(),
                 depth: parent.depth + 1,
@@ -558,8 +552,10 @@ impl Entry {
                 Color32::from_rgb(167, 96, 18)
             };
             (if expanded { "folder-open" } else { "folder" }, gold)
-        } else {
+        } else if folder_candidate(&self.path) {
             ("table-2", accent)
+        } else {
+            ("file-text", ui.visuals().weak_text_color())
         };
         icons::paint(
             ui,
@@ -608,7 +604,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn supported_files_filter_and_expansion_are_window_local() -> std::io::Result<()> {
+    fn all_regular_files_appear_and_filter_and_expansion_are_window_local() -> std::io::Result<()> {
         let dir = tempfile::tempdir()?;
         let root = dir.path().canonicalize()?;
         let child = root.join("子");
@@ -631,15 +627,15 @@ mod tests {
         main.add(root);
         main.rows = Arc::new(main.tree.clone().scan());
         main.apply_filter();
-        assert_eq!(main.visible.len(), 4);
+        assert_eq!(main.visible.len(), 8);
         let mut detached = main.clone();
         detached.tree.expanded.insert(child);
         detached.rows = Arc::new(detached.tree.clone().scan());
-        assert_eq!(detached.rows.len(), 5);
+        assert_eq!(detached.rows.len(), 9);
         detached.filter = "TABLE".into();
         detached.apply_filter();
-        assert_eq!(detached.visible.len(), 3);
-        assert_eq!(main.visible.len(), 4);
+        assert_eq!(detached.visible.len(), 4);
+        assert_eq!(main.visible.len(), 8);
         assert_eq!(main.tree.expanded.len(), 1);
         Ok(())
     }

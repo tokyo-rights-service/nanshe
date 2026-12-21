@@ -6,8 +6,8 @@ use std::collections::BTreeMap;
 
 macro_rules! operations {
     ($($name:ident => ($id:literal, $ja:literal, $en:literal, $zh:literal, $ko:literal)),+ $(,)?) => {
-        #[derive(Clone,Copy,Debug,PartialEq,Eq)]
-        pub enum Op { $($name),+ }
+        #[derive(Clone,Copy,Debug,PartialEq,Eq,serde::Serialize,serde::Deserialize)]
+        pub enum Op { $(#[serde(rename = $id)] $name),+ }
         impl Op {
             pub const ALL: &'static [Op] = &[$(Self::$name),+];
             pub fn id(self)-> &'static str {match self {$(Self::$name => $id),+}}
@@ -43,7 +43,25 @@ operations! {
 }
 use Op::*;
 
-#[derive(Clone, PartialEq, Eq)]
+impl Op {
+    pub fn requires_number(self) -> bool {
+        matches!(
+            self,
+            Sum | Mean
+                | Min
+                | Max
+                | Range
+                | Median
+                | Percentile
+                | Variance
+                | SampleVar
+                | Std
+                | SampleStd
+        )
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Metric {
     pub col: usize,
     pub op: Op,

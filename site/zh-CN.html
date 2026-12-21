@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>nanshe — 汇总表格， 精简文件。</title>
-<meta name="description" content="按多列对 CSV 和 TSV 进行分组，只将所需的统计数字和文本保存到新文件中。">
+<meta name="description" content="按多列汇总 CSV、TSV 和 TXT 文件，将所需的数字和文本保存到新文件中。保存设置后，下个月可以继续使用。">
 <link rel="canonical" href="https://nanshe.rights.tokyo/zh-CN">
 <link rel="alternate" hreflang="ja" href="https://nanshe.rights.tokyo/">
 <link rel="alternate" hreflang="en" href="https://nanshe.rights.tokyo/en">
@@ -22,9 +22,9 @@
 </header>
 <main>
 <section class="wrap hero">
-<div><div class="kicker">CSV &amp; TSV · DESKTOP</div>
+<div><div class="kicker">CSV · TSV · TXT</div>
 <h1>汇总表格，<br><em>精简文件。</em></h1>
-<p>按多列对 CSV 和 TSV 进行分组，只将所需的统计数字和文本保存到新文件中。</p>
+<p>按多列汇总 CSV、TSV 和 TXT 文件，将所需的数字和文本保存到新文件中。保存设置后，下个月可以继续使用。</p>
 <div class="actions"><a href="#demo">试用示例数据　↓</a><a href="#get">获取 nanshe</a></div>
 <small>数据在本地处理，源文件保持不变。</small></div>
 <div class="art mascot" role="img" aria-label="nanshe"></div>
@@ -40,12 +40,17 @@
 <div class="scroll" tabindex="0"><table aria-label="汇总 CSV"><thead></thead><tbody></tbody></table></div></div>
 </div></section>
 <section class="wrap guide" id="guide">
-<a href="summary-zh-CN.png"><img src="summary-zh-CN.png" width="1220" height="780" alt="nanshe · 从订单到汇总表" loading="lazy"></a>
-<div><div class="kicker">NANSHE · 01 — 03</div><h2>从订单到汇总表</h2><ol><li><strong>打开文件</strong><p>拖入文件或文件夹。从左侧列表打开 CSV 或 TSV，确认编码和首行设置。</p></li><li><strong>选择分组列和统计方式</strong><p>按照选择顺序分组。可组合使用求和、中位数、去重计数、文本拼接等 24 种统计方式。</p></li><li><strong>比较大小并保存</strong><p>点击“开始汇总”处理全部数据。比较行数和字节数后，选择“另存为新文件”。</p></li></ol></div>
+<a href="columns-zh-CN.png"><img src="columns-zh-CN.png" width="1220" height="780" alt="nanshe · 逐列设置汇总方式" loading="lazy"></a>
+<div><div class="kicker">COLUMNS</div><h2>逐列设置汇总方式</h2><ol><li><strong>打开表格</strong><p>拖入文件或文件夹。对于没有扩展名的文件，可在“文件”菜单中选择从所有文件中打开。</p></li><li><strong>查看示例值</strong><p>在列名或列号旁查看前几条数据，为每列指定分组列或统计方式。支持求和、中位数、拼接等 24 种统计方式。</p></li><li><strong>注册模式</strong><p>保存分组列、统计方式和输出列名。重新启动应用后，仍能对列名匹配的文件自动应用设置。</p></li></ol>
+<a class="guide-link" href="https://github.com/tokyo-rights-service/nanshe/wiki/Patterns">了解模式的匹配规则（英文） →</a></div>
 </section>
-<section class="wrap install" id="get"><div><div class="kicker">OPEN SOURCE · RUST</div><h2>nanshe 0.1.0-preview.1</h2><p>Windows 测试版未经签名，尚待真机验证。请使用不含敏感信息的文件副本。Mac 版正在准备中。</p><div class="links"><a download href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.1/nanshe-0.1.0-preview.1-windows-x64-setup.exe">↓ Windows x64</a><a download href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.1/nanshe-0.1.0-preview.1-windows-x64-setup.exe.sha256">SHA-256</a></div><div class="links"><a download href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.1/nanshe-0.1.0-preview.1-windows-arm64-setup.exe">↓ Windows ARM64</a><a download href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.1/nanshe-0.1.0-preview.1-windows-arm64-setup.exe.sha256">SHA-256</a></div>
-<div class="links"><a href="https://github.com/tokyo-rights-service/nanshe/releases/tag/v0.1.0-preview.1">GitHub Releases</a><a href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.1/SHA256SUMS">SHA256SUMS</a></div></div>
-<div><a class="button" download href="https://github.com/tokyo-rights-service/nanshe/archive/refs/tags/v0.1.0-preview.1.zip">↓ 下载源代码 (ZIP)</a>
+<section class="wrap guide comparison">
+<div><div class="kicker">BEFORE / AFTER</div><h2>对比汇总前后的数据</h2><p>点击“开始汇总”，上方显示源数据，下方显示汇总结果。拖动分隔线即可调整两个区域的高度。</p><p>行数和字节数采用千位分隔符。每张表最多预览前 200 行。选择“另存为新文件”即可将全部汇总结果导出为 UTF-8 编码的 CSV 或 TSV。</p></div>
+<a href="summary-zh-CN.png"><img src="summary-zh-CN.png" width="1220" height="780" alt="nanshe · 对比汇总前后的数据" loading="lazy"></a>
+</section>
+<section class="wrap install" id="get"><div><div class="kicker">OPEN SOURCE · RUST</div><h2>nanshe 0.1.0-preview.2</h2><p>Windows 测试版未经签名，尚待真机验证。请使用不含敏感信息的文件副本。Mac 版正在准备中。</p><div class="links"><a download href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.2/nanshe-0.1.0-preview.2-windows-x64-setup.exe">↓ Windows x64</a><a download href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.2/nanshe-0.1.0-preview.2-windows-x64-setup.exe.sha256">SHA-256</a></div><div class="links"><a download href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.2/nanshe-0.1.0-preview.2-windows-arm64-setup.exe">↓ Windows ARM64</a><a download href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.2/nanshe-0.1.0-preview.2-windows-arm64-setup.exe.sha256">SHA-256</a></div>
+<div class="links"><a href="https://github.com/tokyo-rights-service/nanshe/releases/tag/v0.1.0-preview.2">GitHub Releases</a><a href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.2/SHA256SUMS">SHA256SUMS</a></div></div>
+<div><a class="button" download href="https://github.com/tokyo-rights-service/nanshe/archive/refs/tags/v0.1.0-preview.2.zip">↓ 下载源代码 (ZIP)</a>
 <pre><code>cargo test --locked
 cargo run --locked --release</code></pre><small>解压 ZIP，准备 Rust 和本地构建工具，然后运行以下命令。详见随附的 README 和英文 Wiki。</small>
 <div class="links"><a href="https://github.com/tokyo-rights-service/nanshe">GitHub</a><a href="https://github.com/tokyo-rights-service/nanshe/wiki">Wiki</a></div></div>

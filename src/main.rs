@@ -4,6 +4,7 @@ mod i18n;
 mod aggregate;
 mod app;
 mod fonts;
+mod patterns;
 mod table;
 #[cfg(test)]
 mod tests;

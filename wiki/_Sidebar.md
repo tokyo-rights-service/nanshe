@@ -4,6 +4,7 @@
 - [Opening files](Opening-files.md)
 - [Folders and shortcuts](Folders-and-shortcuts.md)
 - [Grouping](Grouping.md)
+- [Saved patterns](Patterns.md)
 - [Metrics](Metrics.md)
 - [Saving results](Saving-results.md)
 - [FAQ](FAQ.md)

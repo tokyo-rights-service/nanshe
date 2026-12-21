@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>nanshe — Group the rows. Shrink the file.</title>
-<meta name="description" content="Group CSV and TSV rows by multiple columns. Keep the figures and text you need in a new file.">
+<meta name="description" content="Summarize CSV, TSV and TXT files by multiple columns. Save the figures and text you need in a new file and reuse the settings next month.">
 <link rel="canonical" href="https://nanshe.rights.tokyo/en">
 <link rel="alternate" hreflang="ja" href="https://nanshe.rights.tokyo/">
 <link rel="alternate" hreflang="en" href="https://nanshe.rights.tokyo/en">
@@ -22,9 +22,9 @@
 </header>
 <main>
 <section class="wrap hero">
-<div><div class="kicker">CSV &amp; TSV · DESKTOP</div>
+<div><div class="kicker">CSV · TSV · TXT</div>
 <h1>Group the rows.<br><em>Shrink the file.</em></h1>
-<p>Group CSV and TSV rows by multiple columns. Keep the figures and text you need in a new file.</p>
+<p>Summarize CSV, TSV and TXT files by multiple columns. Save the figures and text you need in a new file and reuse the settings next month.</p>
 <div class="actions"><a href="#demo">Try the sample　↓</a><a href="#get">Get nanshe</a></div>
 <small>Local processing keeps your original file intact.</small></div>
 <div class="art mascot" role="img" aria-label="nanshe"></div>
@@ -40,12 +40,17 @@
 <div class="scroll" tabindex="0"><table aria-label="Summary CSV"><thead></thead><tbody></tbody></table></div></div>
 </div></section>
 <section class="wrap guide" id="guide">
-<a href="summary-en.png"><img src="summary-en.png" width="1220" height="780" alt="nanshe · From orders to totals" loading="lazy"></a>
-<div><div class="kicker">NANSHE · 01 — 03</div><h2>From orders to totals</h2><ol><li><strong>Open a file</strong><p>Drop a file or folder. Open a CSV or TSV from Folders and check the encoding and first row.</p></li><li><strong>Choose keys and metrics</strong><p>Pick columns in order. Combine any of 24 operations, including sum, median, distinct count and text joins.</p></li><li><strong>Compare and save</strong><p>Select Aggregate to process every row. Compare rows and bytes, then choose Save new file.</p></li></ol></div>
+<a href="columns-en.png"><img src="columns-en.png" width="1220" height="780" alt="nanshe · Set up each column" loading="lazy"></a>
+<div><div class="kicker">COLUMNS</div><h2>Set up each column</h2><ol><li><strong>Open a table</strong><p>Drop a file or folder. For exports without an extension, choose File → Open from all files.</p></li><li><strong>Check the sample values</strong><p>Choose a key or metrics beside each column name or number. Combine 24 operations, including sums, medians and text joins.</p></li><li><strong>Register a pattern</strong><p>Save keys, metrics and output names. Reopen nanshe and the settings can apply automatically to files with matching columns.</p></li></ol>
+<a class="guide-link" href="https://github.com/tokyo-rights-service/nanshe/wiki/Patterns">See how patterns match →</a></div>
 </section>
-<section class="wrap install" id="get"><div><div class="kicker">OPEN SOURCE · RUST</div><h2>nanshe 0.1.0-preview.1</h2><p>Unsigned Windows test builds. Native device testing is pending. Try copies of non-sensitive files. The Mac build is in preparation.</p><div class="links"><a download href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.1/nanshe-0.1.0-preview.1-windows-x64-setup.exe">↓ Windows x64</a><a download href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.1/nanshe-0.1.0-preview.1-windows-x64-setup.exe.sha256">SHA-256</a></div><div class="links"><a download href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.1/nanshe-0.1.0-preview.1-windows-arm64-setup.exe">↓ Windows ARM64</a><a download href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.1/nanshe-0.1.0-preview.1-windows-arm64-setup.exe.sha256">SHA-256</a></div>
-<div class="links"><a href="https://github.com/tokyo-rights-service/nanshe/releases/tag/v0.1.0-preview.1">GitHub Releases</a><a href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.1/SHA256SUMS">SHA256SUMS</a></div></div>
-<div><a class="button" download href="https://github.com/tokyo-rights-service/nanshe/archive/refs/tags/v0.1.0-preview.1.zip">↓ Download source (ZIP)</a>
+<section class="wrap guide comparison">
+<div><div class="kicker">BEFORE / AFTER</div><h2>Compare the two tables</h2><p>Choose Aggregate to see the original above the summary. Drag the divider to give either table more room.</p><p>Row counts and byte sizes use thousands separators. Each preview shows up to 200 records. Choose Save new file to export the entire summary as UTF-8 CSV or TSV.</p></div>
+<a href="summary-en.png"><img src="summary-en.png" width="1220" height="780" alt="nanshe · Compare the two tables" loading="lazy"></a>
+</section>
+<section class="wrap install" id="get"><div><div class="kicker">OPEN SOURCE · RUST</div><h2>nanshe 0.1.0-preview.2</h2><p>Unsigned Windows test builds. Native device testing is pending. Try copies of non-sensitive files. The Mac build is in preparation.</p><div class="links"><a download href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.2/nanshe-0.1.0-preview.2-windows-x64-setup.exe">↓ Windows x64</a><a download href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.2/nanshe-0.1.0-preview.2-windows-x64-setup.exe.sha256">SHA-256</a></div><div class="links"><a download href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.2/nanshe-0.1.0-preview.2-windows-arm64-setup.exe">↓ Windows ARM64</a><a download href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.2/nanshe-0.1.0-preview.2-windows-arm64-setup.exe.sha256">SHA-256</a></div>
+<div class="links"><a href="https://github.com/tokyo-rights-service/nanshe/releases/tag/v0.1.0-preview.2">GitHub Releases</a><a href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.2/SHA256SUMS">SHA256SUMS</a></div></div>
+<div><a class="button" download href="https://github.com/tokyo-rights-service/nanshe/archive/refs/tags/v0.1.0-preview.2.zip">↓ Download source (ZIP)</a>
 <pre><code>cargo test --locked
 cargo run --locked --release</code></pre><small>Extract the ZIP and run these commands with Rust and native build tools. The README and English Wiki are included.</small>
 <div class="links"><a href="https://github.com/tokyo-rights-service/nanshe">GitHub</a><a href="https://github.com/tokyo-rights-service/nanshe/wiki">Wiki</a></div></div>

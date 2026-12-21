@@ -18,8 +18,8 @@ function render() {
     });
   });
   const file = new Blob([data], { type: "text/csv;charset=utf-8" });
-  document.querySelector("#rows").textContent = rows.length - 1;
-  document.querySelector("#bytes").textContent = file.size;
+  document.querySelector("#rows").textContent = (rows.length - 1).toLocaleString("en-US");
+  document.querySelector("#bytes").textContent = file.size.toLocaleString("en-US");
   document.querySelector("#percent").textContent = ((file.size / inputSize - 1) * 100).toFixed(1) + "%";
   if (download.href) URL.revokeObjectURL(download.href);
   download.href = URL.createObjectURL(file);

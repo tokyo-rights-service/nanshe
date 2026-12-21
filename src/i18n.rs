@@ -116,6 +116,10 @@ impl Languages {
         }
     }
 
+    pub fn config_dir(&self) -> Option<&std::path::Path> {
+        self.dir.as_deref()
+    }
+
     pub fn dark(&self) -> bool {
         self.dir
             .as_ref()

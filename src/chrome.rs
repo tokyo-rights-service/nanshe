@@ -19,6 +19,7 @@ commands! {
     Folders=>("panel-left","フォルダビュー","Folders","文件夹视图","폴더 보기"),
     Reveal=>("folder-open","現在地を表示","Reveal active file","显示当前文件","현재 파일 표시"),
     Open=>("folder-open","ファイルを開く","Open files","打开文件","파일 열기"),
+    OpenAny=>("file-text","すべてのファイルから選択","Open from all files","从所有文件中选择","모든 파일에서 선택"),
     Sample=>("file-text","サンプルで試す","Try sample data","试用示例数据","예제 데이터 사용"),
     Reload=>("refresh-cw","再読込","Reload","重新加载","다시 열기"),
     Save=>("save","新規ファイルに保存","Save new file","另存为新文件","새 파일로 저장"),
@@ -26,9 +27,11 @@ commands! {
     Undo=>("undo","集計設定を元に戻す","Undo settings change","撤销汇总设置","집계 설정 실행 취소"),
     Redo=>("redo","集計設定をやり直す","Redo settings change","重做汇总设置","집계 설정 다시 실행"),
     Duplicate=>("duplicate","タブを複製","Duplicate tab","复制标签页","탭 복제"),
-    Find=>("search","キー列を検索","Find key column","搜索分组列","키 열 찾기"),
+    Find=>("search","列を検索","Find column","搜索列","열 찾기"),
     ClearFind=>("x","列の検索を解除","Clear column search","清除列搜索","열 검색 지우기"),
-    Sidebar=>("list","集計設定パネル","Aggregation panel","汇总设置面板","집계 설정 패널"),
+    Columns=>("list","列設定","Columns","列设置","열 설정"),
+    Register=>("bookmark","パターンを登録","Register pattern","注册模式","패턴 등록"),
+    PatternsList=>("bookmark","登録パターン","Saved patterns","已保存的模式","저장된 패턴"),
     Input=>("table-2","元データ","Source","源数据","원본 데이터"),
     Split=>("split","分割","Split","拆分","분할"),
     Output=>("summary","集計結果","Summary","汇总结果","집계 결과"),
@@ -44,13 +47,13 @@ commands! {
     About=>("info","nanshe について","About nanshe","关于 nanshe","nanshe 정보"),
 }
 const GROUPS: [&[Command]; 6] = [
-    &[Open, Folder, Sample, Reload, Save, Close],
+    &[Open, OpenAny, Folder, Sample, Reload, Save, Close],
     &[Undo, Redo, Duplicate],
     &[Find, ClearFind],
     &[
-        Folders, Reveal, Sidebar, Input, Split, Output, Palette, Settings, About,
+        Folders, Reveal, Columns, Input, Split, Output, Palette, Settings, About,
     ],
-    &[Add, AllKeys, ClearKeys, Run, Stop],
+    &[Add, AllKeys, ClearKeys, Register, PatternsList, Run, Stop],
     &[Previous, Next, Duplicate, Close],
 ];
 fn heads() -> [&'static str; 6] {
@@ -76,7 +79,7 @@ impl Command {
             Duplicate => (Key::D, true),
             Find => (Key::F, false),
             Folders => (Key::B, false),
-            Sidebar => (Key::B, true),
+            Columns => (Key::B, true),
             Folder => (Key::O, true),
             Palette => (Key::P, true),
             Settings => (Key::Comma, false),
@@ -119,7 +122,6 @@ pub(super) struct Chrome {
     dialog: Option<Command>,
     composing: bool,
     scroll_cursor: bool,
-    pub(super) hidden: bool,
     pub(super) reveal_tab: bool,
     pub(super) folders_hidden: bool,
     pub(super) tree: folders::Sidebar,
@@ -300,7 +302,7 @@ fn tool(ui: &mut Ui, c: Command, enabled: bool, selected: bool, label: &str) -> 
             Sense::hover()
         },
     );
-    let active = selected && matches!(c, Input | Split | Output | Run | Save);
+    let active = selected && matches!(c, Columns | Input | Split | Output | Run | Save);
     let mut color = if active {
         Color32::WHITE
     } else if selected || matches!(c, Run | Save) {
@@ -357,11 +359,16 @@ impl Desktop {
         let free = tab.filter(|t| t.job.is_none());
         let valid = free.filter(|t| t.source.is_some());
         match c {
-            Open | Folder | Folders | Sample | Settings | Palette | About => true,
+            Open | OpenAny | Folder | Folders | Sample | Settings | Palette | About => true,
             Close | Reload => free.is_some(),
-            Run | Add | Find | Duplicate | AllKeys => valid.is_some(),
+            Register | Run => valid.is_some_and(|t| !t.plan.is_empty()),
+            PatternsList => true,
+            Add => valid.is_some_and(|t| {
+                t.plan.keys.len() < t.source.as_ref().unwrap().preview.headers.len()
+            }),
+            Find | Duplicate | AllKeys => valid.is_some(),
             Save => valid.is_some_and(|t| t.report.is_some()),
-            Sidebar => tab.is_some(),
+            Columns => tab.is_some(),
             Reveal => tab.is_some_and(|t| t.sample.is_none()),
             Input => tab.is_some_and(|t| t.source.is_some()),
             Output | Split => tab.is_some_and(|t| t.report.is_some()),
@@ -381,9 +388,8 @@ impl Desktop {
             return false;
         };
         match c {
-            Sidebar => !self.chrome.hidden,
-            Input | Split | Output => t.view == c,
-            Find => t.search.is_some() && !self.chrome.hidden,
+            Columns | Input | Split | Output => t.view == c,
+            Find => t.search.is_some() && t.view == Columns,
             _ => false,
         }
     }
@@ -394,7 +400,7 @@ impl Desktop {
         self.chrome.menu(None);
         self.chrome.palette = false;
         match c {
-            Open => self.browse(),
+            Open | OpenAny => self.browse(c == OpenAny),
             Folder => {
                 if let Some(path) = rfd::FileDialog::new().pick_folder() {
                     self.open(path)
@@ -422,7 +428,8 @@ impl Desktop {
                 self.active += 1;
                 self.tabs.insert(self.active, copy);
             }
-            Sidebar => self.chrome.hidden = !self.chrome.hidden,
+            PatternsList => self.editor = Some(Editor::List),
+            Register => self.editor = Some(Editor::register(&self.tabs[self.active])),
             Palette => {
                 self.chrome.palette = true;
                 self.chrome.query.clear();
@@ -434,31 +441,38 @@ impl Desktop {
                 let t = &mut self.tabs[self.active];
                 match c {
                     Save | Run => t.start(c == Save),
-                    Reload => t.reload(),
+                    Reload => t.reload(&self.patterns),
                     Stop => {
                         if let Some(j) = &t.job {
                             j.progress.cancel.store(true, Ordering::Relaxed)
                         }
                     }
-                    Input | Split | Output => t.view = c,
+                    Columns | Input | Split | Output => t.view = c,
                     Find => {
-                        self.chrome.hidden = false;
+                        t.view = Columns;
                         t.search.get_or_insert_default();
                         t.focus_search = true
                     }
                     ClearFind => t.search = None,
                     Undo | Redo => {
-                        self.chrome.hidden = false;
+                        t.view = Columns;
                         t.history(c == Redo)
                     }
-                    Add | AllKeys | ClearKeys => {
-                        self.chrome.hidden = false;
+                    Add => {
+                        t.view = Columns;
+                        let col = (0..t.source.as_ref().unwrap().preview.headers.len())
+                            .find(|i| !t.plan.keys.contains(i))
+                            .unwrap();
+                        self.editor = Some(Editor::methods(t, col));
+                    }
+                    AllKeys | ClearKeys => {
+                        t.view = Columns;
                         let before = t.plan.clone();
                         match c {
-                            Add => t.add_metric(),
                             AllKeys => {
-                                t.plan.keys =
-                                    (0..t.source.as_ref().unwrap().preview.headers.len()).collect()
+                                t.plan.keys = (0..t.source.as_ref().unwrap().preview.headers.len())
+                                    .filter(|&i| !t.plan.has_metric(i))
+                                    .collect()
                             }
                             _ => t.plan.keys.clear(),
                         }
@@ -536,7 +550,9 @@ impl Desktop {
     }
 
     pub(super) fn header(&mut self, ctx: &Context) {
-        let blocked = self.chrome.dialog.is_some() || ctx.memory(|m| m.any_popup_open());
+        let blocked = self.editor.is_some()
+            || self.chrome.dialog.is_some()
+            || ctx.memory(|m| m.any_popup_open());
         let mut cmd = self.chrome.keyboard(ctx, blocked);
         let mut anchor = Pos2::ZERO;
         TopBottomPanel::top("header")
@@ -623,7 +639,7 @@ impl Desktop {
                         }
                         divider(ui);
                     }
-                    button(ui, Sidebar, "");
+
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         ui.add_space(10.);
                         button(
@@ -642,10 +658,18 @@ impl Desktop {
                             button(ui, Run, Run.title())
                         }
                         divider(ui);
-                        for c in [Output, Split, Input] {
-                            button(ui, c, if width > 910. { c.title() } else { "" });
+                        for c in [Output, Split, Input, Columns] {
+                            button(
+                                ui,
+                                c,
+                                if width > 1020. || c == Columns {
+                                    c.title()
+                                } else {
+                                    ""
+                                },
+                            );
                         }
-                        if width > 1100. {
+                        if width > 1250. {
                             ui.add_space(10.);
                             ui.label(
                                 RichText::new(tr!(
@@ -667,14 +691,16 @@ impl Desktop {
                 .get(self.active)
                 .filter(|t| t.sample.is_none())
                 .map(|t| t.path.as_path());
-            let reserve = if self.chrome.hidden || self.tabs.is_empty() {
-                320.
-            } else {
-                620.
-            };
-
-            if let Some(path) = self.chrome.folder_panel(ctx, reserve, active) {
-                self.open(path);
+            let reserve = if self.tabs.is_empty() { 320. } else { 620. };
+            let mut action = None;
+            let file = self.chrome.folder_panel(ctx, reserve, active, |ui| {
+                action = columns::pattern_list(ui, &self.patterns, self.tabs.get(self.active));
+            });
+            if let Some(path) = file {
+                self.open_from_folder(path);
+            }
+            if let Some(action) = action {
+                self.pattern_action(action);
             }
             if let Some(w) = self.chrome.folder_width
                 && self.chrome.saved_width != Some(w)
@@ -934,6 +960,7 @@ impl Chrome {
         ctx: &Context,
         reserve: f32,
         active: Option<&std::path::Path>,
+        bottom: impl FnOnce(&mut Ui),
     ) -> Option<PathBuf> {
         const MIN_FOLDER_WIDTH: f32 = 168.;
         const MAX_FOLDER_WIDTH: f32 = 416.;
@@ -961,6 +988,7 @@ impl Chrome {
             .show(ctx, |ui| {
                 let rect = ui.max_rect();
                 ui.painter().rect_filled(rect, 0., colors(ui).surface);
+                bottom(ui);
                 let file = self.tree.show(ui, active);
                 let x = rect.right();
                 let radius = ui.style().interaction.resize_grab_radius_side;
@@ -1030,7 +1058,7 @@ mod tests {
             };
             let mut edge = 0.;
             let out = ctx.run(input, |ctx| {
-                assert_eq!(chrome.folder_panel(ctx, 320., None), None);
+                assert_eq!(chrome.folder_panel(ctx, 320., None, |_| {}), None);
                 edge = ctx.available_rect().left();
             });
             (edge, out.platform_output.cursor_icon)
@@ -1119,6 +1147,39 @@ mod tests {
         assert!(settings().dark());
         std::fs::write(dir.path().join("folder-width"), "NaN").unwrap();
         assert_eq!(settings().width(), None);
+    }
+    #[test]
+    fn folder_rejections_keep_the_active_table_and_all_files_accepts_other_names() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = |name: &str| dir.path().join(name);
+        for name in ["orders.TxT", "orders", "orders.dat"] {
+            std::fs::write(path(name), "item\tunits\nx\t2\n").unwrap();
+        }
+        std::fs::write(path("bad.txt"), b"\0a,b").unwrap();
+        let ctx = Context::default();
+        let mut app = Desktop::new(&ctx, Languages::load(None));
+        app.tabs.clear();
+        app.active = 0;
+        app.open_from_folder(path("orders.TxT"));
+        app.dispatch(AllKeys);
+        assert_eq!(app.tabs[0].plan.output, Format::Tsv);
+        for name in ["orders.dat", "bad.txt"] {
+            app.open_from_folder(path(name));
+            assert!(app.error.contains(name));
+            assert_eq!(app.tabs.len(), 1);
+            assert_eq!(app.active, 0);
+            assert_eq!(app.tabs[0].plan.keys, [0, 1]);
+        }
+        app.open_from_folder(path("orders"));
+        assert!(app.error.is_empty());
+        assert_eq!(app.active, 1);
+        assert_eq!(app.tabs[1].options.format, Format::Tsv);
+        app.open(path("orders.dat"));
+        assert_eq!(app.active, 2);
+        assert_eq!(
+            app.tabs[2].source.as_ref().unwrap().preview.rows[0],
+            ["x", "2"]
+        );
     }
     #[test]
     fn folder_opens_once_and_duplicated_plans_are_independent() {

@@ -1,4 +1,4 @@
-use crate::aggregate::{Metric, State};
+use crate::aggregate::{Metric, Op, State};
 use anyhow::{Context, Result, ensure};
 use csv::{ByteRecord, ReaderBuilder, WriterBuilder};
 use encoding_rs::{Encoding, UTF_8};
@@ -13,22 +13,73 @@ use tempfile::NamedTempFile;
 
 pub const LIMIT: usize = 200;
 pub type Row = Vec<String>;
+pub const INPUT_EXTENSIONS: [&str; 3] = ["csv", "tsv", "txt"];
 
-#[derive(Clone, Copy, PartialEq, Eq)]
+pub fn folder_candidate(path: &Path) -> bool {
+    path.extension().is_none_or(|ext| {
+        INPUT_EXTENSIONS
+            .iter()
+            .any(|name| ext.eq_ignore_ascii_case(name))
+    })
+}
+
+fn unsupported_file() -> &'static str {
+    tr!(
+        "このファイルは開けません。カンマまたはタブ区切りのテキストを選択してください。",
+        "Cannot open this file. Choose comma- or tab-separated text.",
+        "无法打开此文件。请选择以逗号或制表符分隔的文本。",
+        "이 파일을 열 수 없습니다. 쉼표나 탭으로 구분된 텍스트를 선택하세요."
+    )
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Format {
     Csv,
     Tsv,
 }
 impl Format {
-    pub fn for_path(path: &Path) -> Self {
-        if path
-            .extension()
-            .is_some_and(|e| e.eq_ignore_ascii_case("tsv"))
-        {
-            Self::Tsv
-        } else {
-            Self::Csv
+    pub fn detect(path: &Path) -> Result<Self> {
+        // Check before opening so a dropped pipe or device cannot block the UI.
+        ensure!(path.metadata()?.is_file(), unsupported_file());
+        let mut sample = Vec::new();
+        File::open(path)?.take(64 * 1024).read_to_end(&mut sample)?;
+        ensure!(
+            !sample.starts_with(b"%PDF-")
+                && !sample.iter().any(|b| matches!(b, 0..=8 | 11 | 14..=31)),
+            unsupported_file()
+        );
+        let ext = path.extension().unwrap_or_default();
+        if ext.eq_ignore_ascii_case("csv") {
+            return Ok(Self::Csv);
         }
+        if ext.eq_ignore_ascii_case("tsv") {
+            return Ok(Self::Tsv);
+        }
+
+        // Inspect the first non-empty logical record before decoding. A pair
+        // of escaped quotes toggles twice, leaving the quoted state intact.
+        let mut quoted = false;
+        let mut comma = false;
+        let mut started = false;
+        for &b in sample.strip_prefix(b"\xef\xbb\xbf").unwrap_or(&sample) {
+            match b {
+                b'"' => quoted = !quoted,
+                b'\t' if !quoted => return Ok(Self::Tsv),
+                b',' if !quoted => comma = true,
+                b'\r' | b'\n' if !quoted && !started => continue,
+                b'\r' | b'\n' if !quoted => break,
+                _ => {}
+            }
+            started = true;
+        }
+        if comma {
+            return Ok(Self::Csv);
+        }
+        // Keep single-column TXT inputs usable. Unfamiliar names need
+        // evidence of a table before creating a tab.
+        ensure!(ext.eq_ignore_ascii_case("txt"), unsupported_file());
+        Ok(Self::Tsv)
     }
     pub fn ext(self) -> &'static str {
         match self {
@@ -51,16 +102,24 @@ pub struct Import {
     pub encoding: &'static Encoding,
 }
 
-#[derive(Clone, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Plan {
     pub keys: Vec<usize>,
     pub metrics: Vec<Metric>,
     pub output: Format,
 }
 impl Plan {
+    pub fn has_metric(&self, col: usize) -> bool {
+        self.metrics
+            .iter()
+            .any(|m| m.col == col && m.op != Op::Rows)
+    }
+    pub fn is_empty(&self) -> bool {
+        self.metrics.is_empty() && self.keys.is_empty()
+    }
     pub fn headers(&self, source: &[String]) -> Result<Row> {
         ensure!(
-            !self.metrics.is_empty() || !self.keys.is_empty(),
+            !self.is_empty(),
             tr!(
                 "キーか集計を追加してください",
                 "Add a key or metric",
@@ -69,7 +128,9 @@ impl Plan {
             )
         );
         ensure!(
-            self.keys.iter().all(|i| *i < source.len())
+            self.keys
+                .iter()
+                .all(|i| *i < source.len() && !self.has_metric(*i))
                 && self
                     .metrics
                     .iter()
@@ -111,6 +172,8 @@ pub struct Preview {
 pub struct Source {
     pub path: PathBuf,
     pub options: Import,
+    // Preserve the original layout only when blank or repeated names were normalized.
+    pub original_headers: Option<Row>,
     pub preview: Preview,
     pub bytes: u64,
     modified: Option<std::time::SystemTime>,
@@ -175,6 +238,12 @@ impl Read for Checked {
             return Err(invalid(self.line));
         }
         for &b in &buf[..n] {
+            if b == 0 {
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    unsupported_file(),
+                ));
+            }
             self.state = match (self.state, b) {
                 (Quoted, b'"') => Closed,
                 (Quoted, _) => Quoted,
@@ -199,7 +268,7 @@ struct Input {
     options: Import,
 }
 impl Input {
-    fn open(path: &Path, options: Import) -> Result<(Self, Row)> {
+    fn open(path: &Path, options: Import) -> Result<(Self, Row, Option<Row>)> {
         use std::io::Seek;
         let mut file = File::open(path)?;
         ensure!(
@@ -250,6 +319,7 @@ impl Input {
             input.pending = Some(headers);
             headers = vec![String::new(); width];
         }
+        let original = options.header.then(|| headers.clone());
         let mut used = HashSet::new();
         for (i, name) in headers.iter_mut().enumerate() {
             if name.trim().is_empty() {
@@ -262,7 +332,8 @@ impl Input {
                 k += 1
             }
         }
-        Ok((input, headers))
+        let original = original.filter(|raw| raw != &headers);
+        Ok((input, headers, original))
     }
     fn next(&mut self) -> Result<Option<Row>> {
         if self.pending.is_some() {
@@ -303,7 +374,7 @@ impl Input {
 impl Source {
     pub fn open(path: PathBuf, options: Import) -> Result<Self> {
         let stat = path.metadata()?;
-        let (mut input, headers) = Input::open(&path, options)?;
+        let (mut input, headers, original_headers) = Input::open(&path, options)?;
         let mut rows = vec![];
         while rows.len() < LIMIT
             && let Some(row) = input.next()?
@@ -313,6 +384,7 @@ impl Source {
         Ok(Self {
             path,
             options,
+            original_headers,
             preview: Preview { headers, rows },
             bytes: stat.len(),
             modified: stat.modified().ok(),
@@ -333,9 +405,9 @@ impl Source {
     }
     pub fn run(&self, plan: &Plan, progress: &Progress) -> Result<Report> {
         self.unchanged()?;
-        let (mut input, names) = Input::open(&self.path, self.options)?;
+        let (mut input, names, original_headers) = Input::open(&self.path, self.options)?;
         ensure!(
-            names == self.preview.headers,
+            names == self.preview.headers && original_headers == self.original_headers,
             tr!(
                 "列名が変わりました",
                 "Headers changed",

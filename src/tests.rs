@@ -39,6 +39,77 @@ fn reduce(op: Op, data: &[&str]) -> String {
 }
 
 #[test]
+fn input_format_uses_extensions_and_unquoted_delimiters() {
+    let dir = tempdir().unwrap();
+    for (name, text, expected, width) in [
+        ("a.CsV", "a\tb\n", Format::Csv, 1),
+        ("a.TSV", "a,b\n", Format::Tsv, 1),
+        ("single.txt", "name\nAda\n", Format::Tsv, 1),
+        ("a.TxT", "\u{feff}\r\n\"a,b\"\tc\r\n", Format::Tsv, 2),
+        ("a.txt", "\"a\"\"\tb\nc\",d\n", Format::Csv, 2),
+        ("orders", "product\tamount\n", Format::Tsv, 2),
+        ("data", "a,b\n", Format::Csv, 2),
+        ("sales.dat", "a,b\tc\n", Format::Tsv, 2),
+    ] {
+        let path = dir.path().join(name);
+        fs::write(&path, text).unwrap();
+        assert_eq!(Format::detect(&path).unwrap(), expected, "{name}");
+        let src = Source::open(
+            path,
+            Import {
+                format: expected,
+                ..csv()
+            },
+        )
+        .unwrap();
+        assert_eq!(src.preview.headers.len(), width, "{name}");
+    }
+}
+
+#[test]
+fn txt_and_extensionless_tables_aggregate_and_save() {
+    let dir = tempdir().unwrap();
+    for name in ["sales.TXT", "sales", "sales.data"] {
+        let path = dir.path().join(name);
+        let text = "store\tunits\n01\t1\n01\t2\n";
+        fs::write(&path, text).unwrap();
+        let format = Format::detect(&path).unwrap();
+        let src = Source::open(path.clone(), Import { format, ..csv() }).unwrap();
+        let result = src
+            .run(
+                &Plan {
+                    keys: vec![0],
+                    metrics: vec![Metric::new(1, Sum)],
+                    output: format,
+                },
+                &Progress::default(),
+            )
+            .unwrap();
+        let dest = dir.path().join(format!("{name}.tsv"));
+        result.save(&dest).unwrap();
+        assert!(fs::read_to_string(dest).unwrap().ends_with("01\t3\n"));
+        assert_eq!(fs::read_to_string(path).unwrap(), text);
+    }
+}
+
+#[test]
+fn unknown_text_and_binary_files_do_not_pass_as_tables() {
+    let dir = tempdir().unwrap();
+    for (name, bytes) in [
+        ("README", &b"plain text\n"[..]),
+        ("note.log", b"\"not,a,table\"\n"),
+        ("book.xlsx", b"PK\x03\x04x,y"),
+        ("image.TXT", b"abc\tdef\x00"),
+        ("document.pdf", b"%PDF-1.4\nfoo,bar"),
+        ("unknown", b""),
+    ] {
+        let path = dir.path().join(name);
+        fs::write(&path, bytes).unwrap();
+        assert!(Format::detect(&path).is_err(), "{name}");
+    }
+}
+
+#[test]
 fn all_operations() {
     let expected = [
         (Rows, "5"),

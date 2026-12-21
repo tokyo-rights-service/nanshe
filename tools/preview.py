@@ -17,7 +17,8 @@ pages = ["index.html", "en.html", "ko.html", "zh-CN.html"]
 assets = [
     *pages, "nanshe.png", "style.css", "_headers", "demo.js", "samples.js",
     "orders.csv", "favicon.ico", "nanshe-source.zip",
-    *(f"summary-{lang}.png" for lang in ["ja", "ko", "zh-CN", "en"]),
+    "register-en.png", "metrics-en.png",
+    *(f"{view}-{lang}.png" for view in ["columns", "summary"] for lang in ["ja", "ko", "zh-CN", "en"]),
 ]
 
 

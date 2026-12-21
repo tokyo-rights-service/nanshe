@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>nanshe — 표를 요약하고 파일을 가볍게.</title>
-<meta name="description" content="CSV와 TSV를 여러 열로 그룹화하세요. 필요한 수치와 텍스트만 집계하여 새 파일로 저장합니다.">
+<meta name="description" content="CSV, TSV, TXT 파일을 여러 열로 그룹화하세요. 필요한 수치와 텍스트를 새 파일에 저장하고 다음 달에도 같은 설정을 사용할 수 있습니다.">
 <link rel="canonical" href="https://nanshe.rights.tokyo/ko">
 <link rel="alternate" hreflang="ja" href="https://nanshe.rights.tokyo/">
 <link rel="alternate" hreflang="en" href="https://nanshe.rights.tokyo/en">
@@ -22,9 +22,9 @@
 </header>
 <main>
 <section class="wrap hero">
-<div><div class="kicker">CSV &amp; TSV · DESKTOP</div>
+<div><div class="kicker">CSV · TSV · TXT</div>
 <h1>표를 요약하고<br><em>파일을 가볍게.</em></h1>
-<p>CSV와 TSV를 여러 열로 그룹화하세요. 필요한 수치와 텍스트만 집계하여 새 파일로 저장합니다.</p>
+<p>CSV, TSV, TXT 파일을 여러 열로 그룹화하세요. 필요한 수치와 텍스트를 새 파일에 저장하고 다음 달에도 같은 설정을 사용할 수 있습니다.</p>
 <div class="actions"><a href="#demo">예제로 체험하기　↓</a><a href="#get">nanshe 받기</a></div>
 <small>기기에서 처리하며 원본 파일은 그대로 유지됩니다.</small></div>
 <div class="art mascot" role="img" aria-label="nanshe"></div>
@@ -40,12 +40,17 @@
 <div class="scroll" tabindex="0"><table aria-label="결과 CSV"><thead></thead><tbody></tbody></table></div></div>
 </div></section>
 <section class="wrap guide" id="guide">
-<a href="summary-ko.png"><img src="summary-ko.png" width="1220" height="780" alt="nanshe · 주문에서 합계까지" loading="lazy"></a>
-<div><div class="kicker">NANSHE · 01 — 03</div><h2>주문에서 합계까지</h2><ol><li><strong>파일 열기</strong><p>파일이나 폴더를 끌어놓으세요. 왼쪽 목록에서 CSV 또는 TSV를 열고 인코딩과 첫 행을 확인하세요.</p></li><li><strong>키와 집계 방식 선택</strong><p>열을 선택한 순서로 그룹화합니다. 합계, 중앙값, 고유 값 수, 문자열 연결 등 24가지 방식을 조합하세요.</p></li><li><strong>크기를 비교하고 저장</strong><p>집계 실행을 눌러 모든 행을 처리합니다. 행 수와 바이트 수를 비교하고 새 파일로 저장을 선택하세요.</p></li></ol></div>
+<a href="columns-ko.png"><img src="columns-ko.png" width="1220" height="780" alt="nanshe · 열별 집계 설정" loading="lazy"></a>
+<div><div class="kicker">COLUMNS</div><h2>열별 집계 설정</h2><ol><li><strong>표 열기</strong><p>파일이나 폴더를 끌어놓으세요. 확장자가 없는 파일은 파일 메뉴에서 모든 파일을 대상으로 선택할 수 있습니다.</p></li><li><strong>예시 값 확인</strong><p>열 이름이나 번호 옆의 값을 보고 그룹 키 또는 집계 방식을 선택하세요. 합계, 중앙값, 문자열 연결 등 24가지 방식을 지원합니다.</p></li><li><strong>패턴 등록</strong><p>키, 집계 방식, 출력 열 이름을 저장하세요. 앱을 다시 실행해도 열 이름이 일치하는 파일에 설정을 자동으로 적용할 수 있습니다.</p></li></ol>
+<a class="guide-link" href="https://github.com/tokyo-rights-service/nanshe/wiki/Patterns">패턴 일치 규칙 보기(영어) →</a></div>
 </section>
-<section class="wrap install" id="get"><div><div class="kicker">OPEN SOURCE · RUST</div><h2>nanshe 0.1.0-preview.1</h2><p>서명되지 않은 Windows 테스트 버전입니다. 실기기 검증 전이므로 민감한 정보가 없는 파일 복사본을 사용하세요. Mac 버전은 준비 중입니다.</p><div class="links"><a download href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.1/nanshe-0.1.0-preview.1-windows-x64-setup.exe">↓ Windows x64</a><a download href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.1/nanshe-0.1.0-preview.1-windows-x64-setup.exe.sha256">SHA-256</a></div><div class="links"><a download href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.1/nanshe-0.1.0-preview.1-windows-arm64-setup.exe">↓ Windows ARM64</a><a download href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.1/nanshe-0.1.0-preview.1-windows-arm64-setup.exe.sha256">SHA-256</a></div>
-<div class="links"><a href="https://github.com/tokyo-rights-service/nanshe/releases/tag/v0.1.0-preview.1">GitHub Releases</a><a href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.1/SHA256SUMS">SHA256SUMS</a></div></div>
-<div><a class="button" download href="https://github.com/tokyo-rights-service/nanshe/archive/refs/tags/v0.1.0-preview.1.zip">↓ 소스 코드 받기 (ZIP)</a>
+<section class="wrap guide comparison">
+<div><div class="kicker">BEFORE / AFTER</div><h2>집계 전후 비교</h2><p>집계 실행을 누르면 원본이 위에, 집계 결과가 아래에 표시됩니다. 경계선을 끌어 각 영역의 높이를 조절하세요.</p><p>행 수와 바이트 수는 세 자리마다 쉼표로 구분합니다. 각 표에서 처음 200행까지 미리 볼 수 있습니다. 새 파일로 저장을 누르면 전체 결과를 UTF-8 CSV 또는 TSV로 내보냅니다.</p></div>
+<a href="summary-ko.png"><img src="summary-ko.png" width="1220" height="780" alt="nanshe · 집계 전후 비교" loading="lazy"></a>
+</section>
+<section class="wrap install" id="get"><div><div class="kicker">OPEN SOURCE · RUST</div><h2>nanshe 0.1.0-preview.2</h2><p>서명되지 않은 Windows 테스트 버전입니다. 실기기 검증 전이므로 민감한 정보가 없는 파일 복사본을 사용하세요. Mac 버전은 준비 중입니다.</p><div class="links"><a download href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.2/nanshe-0.1.0-preview.2-windows-x64-setup.exe">↓ Windows x64</a><a download href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.2/nanshe-0.1.0-preview.2-windows-x64-setup.exe.sha256">SHA-256</a></div><div class="links"><a download href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.2/nanshe-0.1.0-preview.2-windows-arm64-setup.exe">↓ Windows ARM64</a><a download href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.2/nanshe-0.1.0-preview.2-windows-arm64-setup.exe.sha256">SHA-256</a></div>
+<div class="links"><a href="https://github.com/tokyo-rights-service/nanshe/releases/tag/v0.1.0-preview.2">GitHub Releases</a><a href="https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.2/SHA256SUMS">SHA256SUMS</a></div></div>
+<div><a class="button" download href="https://github.com/tokyo-rights-service/nanshe/archive/refs/tags/v0.1.0-preview.2.zip">↓ 소스 코드 받기 (ZIP)</a>
 <pre><code>cargo test --locked
 cargo run --locked --release</code></pre><small>ZIP을 풀고 Rust와 빌드 도구를 준비한 후 아래 명령을 실행하세요. 동봉된 README와 영어 Wiki를 참고하세요.</small>
 <div class="links"><a href="https://github.com/tokyo-rights-service/nanshe">GitHub</a><a href="https://github.com/tokyo-rights-service/nanshe/wiki">Wiki</a></div></div>
