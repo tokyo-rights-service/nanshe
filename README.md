@@ -2,7 +2,7 @@
 
 Summarize comma- or tab-separated files, including TXT exports. Choose the columns that identify a group, add calculations and compare the size of the result with the original. Save the full summary as a new UTF-8 file. All processing runs on your computer.
 
-[Website](https://nanshe.rights.tokyo/) · [Downloads](https://github.com/tokyo-rights-service/nanshe/releases/tag/v0.1.0-preview.3) · [Wiki](https://github.com/tokyo-rights-service/nanshe/wiki) · [User guide](wiki/Home.md) · [Build and test](wiki/Build-and-test.md) · [Example CSV](examples/orders.csv) · [Packaging](packaging/README.md)
+[Website](https://nanshe.rights.tokyo/) · [Downloads](https://github.com/tokyo-rights-service/nanshe/releases) · [Wiki](https://github.com/tokyo-rights-service/nanshe/wiki) · [User guide](wiki/Home.md) · [Build and test](wiki/Build-and-test.md) · [Example CSV](examples/orders.csv) · [Packaging](packaging/README.md)
 
 ![nanshe grouping 108 orders by store and product](site/summary-en.png)
 
@@ -17,13 +17,13 @@ This is a summary. You cannot recover the original records from it. Keep the sou
 
 ## Installation and languages
 
-**[0.1.0-preview.3](https://github.com/tokyo-rights-service/nanshe/releases/tag/v0.1.0-preview.3)** is available for Windows x64 and ARM64. Both installers are unsigned. Keep operating system protections enabled and test with copies of non-sensitive files. See [Installation](wiki/Installation.md) for the package status and removal steps.
+**[0.1.0-preview.3](https://github.com/tokyo-rights-service/nanshe/releases/tag/v0.1.0-preview.3)** is available for Windows x64 and ARM64. Both Windows installers are unsigned. The [Mac preview](https://github.com/tokyo-rights-service/nanshe/releases/tag/v0.1.0-preview.4) uses the same app version. Keep operating system protections enabled and test with copies of non-sensitive files. See [Installation](wiki/Installation.md) for the package status and removal steps.
 
 | Target | Package | Verification |
 | --- | --- | --- |
 | Windows on Intel or AMD | [x64 setup](https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.3/nanshe-0.1.0-preview.3-windows-x64-setup.exe) | Cross-built, unsigned |
 | Windows on Arm | [ARM64 setup](https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.3/nanshe-0.1.0-preview.3-windows-arm64-setup.exe) | Cross-built, unsigned |
-| Mac with Apple silicon | ARM64 DMG script | Requires macOS validation |
+| Mac with Apple silicon | [DMG](https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.4/nanshe-0.1.0-preview.3-macos-arm64.dmg) · [SHA-256](https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.4/nanshe-0.1.0-preview.3-macos-arm64.dmg.sha256) | Signed with Developer ID and notarized by Apple |
 
 The app follows your system language. Open the settings gear. Select **English**, **日本語**, **简体中文** or **한국어** under **Language**. Changes apply immediately to all tabs and persist across restarts. Select **System default** to follow the OS again. Other languages fall back to English.
 

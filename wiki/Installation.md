@@ -1,12 +1,12 @@
 # Installation
 
-[Version 0.1.0-preview.3](https://github.com/tokyo-rights-service/nanshe/releases/tag/v0.1.0-preview.3) is a preview. Windows installers are unsigned and have not been tested on Windows hardware. A Mac disk image requires a build on Apple silicon. No automatic update service is included.
+[Version 0.1.0-preview.3](https://github.com/tokyo-rights-service/nanshe/releases/tag/v0.1.0-preview.3) is a preview. Windows installers are unsigned and have not been tested on Windows hardware. The [Mac preview](https://github.com/tokyo-rights-service/nanshe/releases/tag/v0.1.0-preview.4) is signed with Developer ID and notarized by Apple. No automatic update service is included.
 
 | Computer | Target |
 | --- | --- |
 | Windows on an Intel or AMD processor | [x64](https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.3/nanshe-0.1.0-preview.3-windows-x64-setup.exe) |
 | Windows on an Arm processor | [ARM64](https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.3/nanshe-0.1.0-preview.3-windows-arm64-setup.exe) |
-| Mac with Apple silicon | arm64 |
+| Mac with Apple silicon | [DMG](https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.4/nanshe-0.1.0-preview.3-macos-arm64.dmg) · [SHA-256](https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.4/nanshe-0.1.0-preview.3-macos-arm64.dmg.sha256) |
 
 ## Windows
 
@@ -16,7 +16,7 @@ Setup installs for the current account under `%LOCALAPPDATA%\Programs\nanshe` an
 
 ## Mac
 
-The developer packaging script creates an ad hoc signed app for local validation. It has no Developer ID signature or notarization. To run from a source checkout, follow [Build and test](Build-and-test.md). A locally installed app can be removed from Applications.
+For a signed and notarized Apple silicon build, open the DMG and drag nanshe to Applications. Images ending in `-local.dmg` are for development only. To run from a source checkout, follow [Build and test](Build-and-test.md). A locally installed app can be removed from Applications.
 
 ## Display language
 

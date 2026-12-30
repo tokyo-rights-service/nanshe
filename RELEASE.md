@@ -1,17 +1,21 @@
-# nanshe 0.1.0-preview.3
+## macOS · Apple Silicon
 
-The welcome screen now shows the mascot and wordmark directly on the window background in both themes. The wordmark switches to a lighter color in dark mode. The illustration keeps its pale details and the shadow under the mascot’s feet.
+[DMG をダウンロード / Download DMG](https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.4/nanshe-0.1.0-preview.3-macos-arm64.dmg) · [SHA-256](https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.4/nanshe-0.1.0-preview.3-macos-arm64.dmg.sha256)
 
-| Light | Dark |
-| --- | --- |
-| ![Light welcome screen](https://raw.githubusercontent.com/tokyo-rights-service/nanshe/v0.1.0-preview.3/assets/welcome-light-en.png) | ![Dark welcome screen](https://raw.githubusercontent.com/tokyo-rights-service/nanshe/v0.1.0-preview.3/assets/welcome-dark-en.png) |
+**日本語**
 
-Open **Settings** using the gear at the top right to change the theme. This update keeps the same saved pattern format and aggregation behavior as preview 2.
+Apple シリコン搭載 Mac 専用の試用版です。Tokyo Rights Service KK. の Developer ID で署名し、Apple の公証を受けています。DMG を開き、nanshe を「アプリケーション」にドラッグして起動してください。更新は手動です。GitHub では Mac 版を preview.4 として公開しています。アプリとファイル名のバージョンは 0.1.0-preview.3 です。
 
-## Install or update
+**English**
 
-Close nanshe and choose the x64 installer for Intel or AMD PCs, or ARM64 for Windows on Arm. Compare the download with SHA256SUMS. Installation is per user and updates are manual.
+This Apple silicon preview is signed with the Developer ID of Tokyo Rights Service KK. and notarized by Apple. Open the DMG, drag nanshe to Applications and launch it from there. Updates are manual. The GitHub release is preview.4. The app and file names retain version 0.1.0-preview.3.
 
-Both installers are unsigned. Installation and upgrades on physical Windows systems remain untested. Keep operating system protections enabled and try copies of non-sensitive files. No Mac installer is included in this preview.
+**简体中文**
 
-[Website](https://nanshe.rights.tokyo/) · [Installation guide](https://github.com/tokyo-rights-service/nanshe/wiki/Installation) · [Saved patterns](https://github.com/tokyo-rights-service/nanshe/wiki/Patterns)
+此试用版仅适用于搭载 Apple 芯片的 Mac，已使用 Tokyo Rights Service KK. 的 Developer ID 签名并通过 Apple 公证。打开 DMG，将 nanshe 拖到“应用程序”文件夹后启动。需要手动更新。GitHub 发布版本为 preview.4，应用和文件名中的版本仍为 0.1.0-preview.3。
+
+**한국어**
+
+Apple Silicon Mac 전용 시험판입니다. Tokyo Rights Service KK.의 Developer ID로 서명하고 Apple 공증을 받았습니다. DMG를 열고 nanshe를 응용 프로그램 폴더로 드래그한 뒤 실행하세요. 업데이트는 수동으로 진행합니다. GitHub 릴리스는 preview.4이며 앱과 파일 이름의 버전은 0.1.0-preview.3입니다.
+
+[Windows 試用版 / Windows preview](https://github.com/tokyo-rights-service/nanshe/releases/tag/v0.1.0-preview.3) · [User guide](https://github.com/tokyo-rights-service/nanshe/wiki)

@@ -84,10 +84,19 @@ def page(lang):
     return ("index" if lang == "ja" else lang) + ".html"
 
 
+mac_release = "v0.1.0-preview.4"
+mac_image = f"{repo}/releases/download/{mac_release}/nanshe-0.1.0-preview.3-macos-arm64.dmg"
+mac_notes = {
+    "ja": "Apple シリコン搭載 Mac 専用です。署名・Apple 公証済みの DMG を開き、nanshe を「アプリケーション」にドラッグしてください。",
+    "en": "For Apple silicon Macs only. Open the signed and Apple-notarized DMG and drag nanshe to Applications.",
+    "ko": "Apple Silicon Mac 전용입니다. 서명 및 Apple 공증을 마친 DMG를 열고 nanshe를 응용 프로그램 폴더로 드래그하세요.",
+    "zh-CN": "仅适用于搭载 Apple 芯片的 Mac。打开已签名并通过 Apple 公证的 DMG，将 nanshe 拖到“应用程序”文件夹。",
+}
+
 warnings = {
     "ja": "Windows 用の未署名テスト版です。実機検証前のため、機密情報を含まないデータのコピーでお試しください。Mac 版は準備中です。",
-    "en": "Unsigned Windows test builds. Native device testing is pending. Try copies of non-sensitive files. The Mac build is in preparation.",
-    "ko": "서명되지 않은 Windows 테스트 버전입니다. 실기기 검증 전이므로 민감한 정보가 없는 파일 복사본을 사용하세요. Mac 버전은 준비 중입니다.",
+    "en": "Unsigned Windows test builds. Native device testing is pending. Try copies of non-sensitive files.",
+    "ko": "서명되지 않은 Windows 테스트 버전입니다. 실기기 검증 전이므로 민감한 정보가 없는 파일 복사본을 사용하세요.",
     "zh-CN": "Windows 测试版未经签名，尚待真机验证。请使用不含敏感信息的文件副本。Mac 版正在准备中。"
 }
 
@@ -104,6 +113,12 @@ def build_pages(directory=site, offline=False):
         downloads += (f'<div class="links"><a download href="{name}">↓ Windows {arch if arch == "x64" else "ARM64"}</a>'
                       f'<a download href="{name}.sha256">SHA-256</a></div>')
     for lang, t in copy.items():
+        mac = "" if offline else (
+            f'<p>{mac_notes[lang]}</p><div class="links">'
+            f'<a download href="{mac_image}">↓ macOS (Apple Silicon)</a>'
+            f'<a download href="{mac_image}.sha256">SHA-256</a>'
+            f'<a href="{repo}/releases/tag/{mac_release}">GitHub Releases</a></div>'
+        )
         nav = ""
         for code, label in languages.items():
             current = ' aria-current="page"' if lang == code else ""
@@ -168,8 +183,8 @@ def build_pages(directory=site, offline=False):
 <div><div class="kicker">BEFORE / AFTER</div><h2>{t[26]}</h2><p>{t[27]}</p><p>{t[28]}</p></div>
 <a href="summary-{lang}.png"><img src="summary-{lang}.png" width="1220" height="780" alt="nanshe · {t[26]}" loading="lazy"></a>
 </section>
-<section class="wrap install" id="get"><div><div class="kicker">OPEN SOURCE · RUST</div><h2>nanshe {version}</h2><p>{warnings[lang]}</p>{downloads}
-<div class="links"><a href="{repo}/releases/tag/v{version}">GitHub Releases</a><a href="{prefix}SHA256SUMS">SHA256SUMS</a></div></div>
+<section class="wrap install" id="get"><div><div class="kicker">OPEN SOURCE · RUST</div><h2>nanshe {version}</h2>{mac}<p>{warnings[lang]}</p>{downloads}
+<div class="links"><a href="{repo}/releases/tag/v{version}">Windows · GitHub Releases</a><a href="{prefix}SHA256SUMS">SHA256SUMS</a></div></div>
 <div><a class="button" download href="{source}">↓ {t[22]} (ZIP)</a>
 <pre><code>cargo test --locked
 cargo run --locked --release</code></pre><small>{t[23]}</small>

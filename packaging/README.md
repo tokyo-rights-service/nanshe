@@ -1,6 +1,6 @@
-# Preparing a development build
+# Preparing a build
 
-Run commands from the project root. These scripts create local artifacts only. The version comes from Cargo.toml. Use a separate version for each public build.
+Run commands from the project root. Nothing is published. The notarization step submits the signed DMG to Apple. The version comes from Cargo.toml. Use a separate version for each public build.
 
 ## Windows
 
@@ -20,7 +20,33 @@ Each installer includes a native application executable, the license and target-
 
 ## Apple silicon
 
-On an Apple silicon Mac with Xcode tools, stable Rust and Python 3, run `bash packaging/macos.sh`. This builds the ARM64 app and produces an ad hoc signed developer DMG in builds. Verify installation, launch and export locally. Developer ID signing, notarization and distribution are separate release tasks.
+Use an Apple silicon Mac with Xcode Command Line Tools, stable Rust and Python 3.
+For local testing, run `bash packaging/macos.sh`. The unsigned `-local.dmg`
+contains an ad hoc signed app. Keep it separate from distribution builds.
+
+For distribution, set `NANSHE_APP_IDENTITY` to the full Developer ID Application
+name from `security find-identity -v -p codesigning`. Export `NANSHE_NOTARY_PROFILE`
+with the name of an existing Keychain profile for the same team, or create one
+with `xcrun notarytool store-credentials`.
+
+```sh
+set -e
+version=$(awk -F '"' '/^version = / {print $2; exit}' Cargo.toml)
+file="nanshe-$version-macos-arm64.dmg"
+bash packaging/macos.sh --sign "$NANSHE_APP_IDENTITY"
+bash packaging/notarize.sh "builds/$version/$file"
+(cd "builds/$version" && shasum -a 256 -c "$file.sha256")
+```
+
+Signing enables the hardened runtime and timestamps the app and DMG. The build
+refuses to overwrite an existing image or checksum. If authentication fails,
+retry just the notarization step. To resume an interrupted wait, pass the
+printed submission UUID as the second argument to `notarize.sh` with the same DMG.
+
+After Apple accepts the submission, the script staples and validates the ticket,
+checks Gatekeeper for both the DMG and the enclosed app, then writes the final
+checksum. Test installation, launch and export on a clean Mac before publishing
+the DMG and its matching `.sha256` file.
 
 ## Site and GitHub Wiki
 

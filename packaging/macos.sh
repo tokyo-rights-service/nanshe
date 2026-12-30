@@ -1,7 +1,14 @@
 #!/usr/bin/env bash
-# Developer disk image. Run from the project root on Apple silicon.
+# Build a local test image or sign a release candidate. Run from the project root on Apple silicon.
 set -euo pipefail
 [[ $(uname -s) == Darwin && $(uname -m) == arm64 ]] || { echo "Requires an Apple silicon Mac" >&2; exit 1; }
+identity=-
+if [[ $# == 2 && $1 == --sign && $2 == "Developer ID Application: "?* ]]; then
+    identity=$2
+elif [[ $# != 0 ]]; then
+    echo "Usage: bash packaging/macos.sh [--sign 'Developer ID Application: Name (TEAMID)']" >&2
+    exit 1
+fi
 target=aarch64-apple-darwin
 version=$(awk -F '"' '/^version = / {print $2; exit}' Cargo.toml)
 short=${version%%-*}
@@ -43,10 +50,30 @@ cat > "$app/Contents/Info.plist" <<PLIST
 </dict></plist>
 PLIST
 plutil -lint "$app/Contents/Info.plist"
-codesign --force --sign - "$app"
+if [[ $identity == - ]]; then
+    codesign --force --sign - "$app"
+else
+    codesign --force --sign "$identity" --options runtime --timestamp "$app"
+fi
 codesign --verify --strict "$app"
 ln -s /Applications "$stage/image/Applications"
-dest="builds/$version/nanshe-$version-macos-arm64.dmg"
-hdiutil create -volname nanshe -srcfolder "$stage/image" -format UDZO "$dest"
-hdiutil verify "$dest"
-shasum -a 256 "$dest" > "$dest.sha256"
+name="nanshe-$version-macos-arm64"
+if [[ $identity == - ]]; then
+    name="$name-local"
+fi
+dest="builds/$version/$name.dmg"
+[[ ! -e $dest && ! -e $dest.sha256 ]] || { echo "Output already exists: $dest or its checksum" >&2; exit 1; }
+image="$stage/$name.dmg"
+hdiutil create -volname nanshe -srcfolder "$stage/image" -fs HFS+ -format UDZO "$image"
+if [[ $identity != - ]]; then
+    codesign --sign "$identity" --timestamp "$image"
+    codesign --verify --strict "$image"
+fi
+hdiutil verify "$image"
+mv "$image" "$dest"
+if [[ $identity == - ]]; then
+    (cd "builds/$version" && shasum -a 256 "$name.dmg" > "$name.dmg.sha256")
+    echo "Local testing only: $dest"
+else
+    echo "Signed. Notarization required: bash packaging/notarize.sh '$dest'"
+fi
