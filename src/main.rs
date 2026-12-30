@@ -29,15 +29,21 @@ fn main() -> eframe::Result<()> {
         })
         .map(|p| p.join("nanshe"));
     let languages = i18n::Languages::load(config);
+    // An empty icon tells eframe to leave the bundle's Dock icon in place.
+    // Omitting with_icon would install eframe's own icon instead.
+    #[cfg(target_os = "macos")]
+    let icon = egui::IconData::default();
+    #[cfg(not(target_os = "macos"))]
+    let icon = egui::IconData {
+        rgba: include_bytes!(concat!(env!("OUT_DIR"), "/icon.rgba")).to_vec(),
+        width: 256,
+        height: 256,
+    };
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_inner_size([1220., 780.])
             .with_min_inner_size([820., 560.])
-            .with_icon(egui::IconData {
-                rgba: include_bytes!(concat!(env!("OUT_DIR"), "/icon.rgba")).to_vec(),
-                width: 256,
-                height: 256,
-            }),
+            .with_icon(icon),
         ..Default::default()
     };
     eframe::run_native(

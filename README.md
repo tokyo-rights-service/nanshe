@@ -10,11 +10,11 @@ Choose the preview for your computer. Updates are manual on both platforms.
 
 | Computer | Download | Verification |
 | --- | --- | --- |
-| Mac with Apple silicon | [DMG](https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.4/nanshe-0.1.0-preview.3-macos-arm64.dmg) · [SHA-256](https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.4/nanshe-0.1.0-preview.3-macos-arm64.dmg.sha256) | Signed with Developer ID and notarized by Apple |
+| Mac with Apple silicon | [DMG](https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.5/nanshe-0.1.0-preview.5-macos-arm64.dmg) · [SHA-256](https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.5/nanshe-0.1.0-preview.5-macos-arm64.dmg.sha256) | Signed with Developer ID and notarized by Apple |
 | Windows on Intel or AMD | [x64 setup](https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.3/nanshe-0.1.0-preview.3-windows-x64-setup.exe) | Cross-built, unsigned |
 | Windows on Arm | [ARM64 setup](https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.3/nanshe-0.1.0-preview.3-windows-arm64-setup.exe) | Cross-built, unsigned |
 
-**Mac with Apple silicon** — Open the DMG, drag **nanshe** to **Applications**, eject the disk image and launch nanshe from **Applications**. The [Mac release](https://github.com/tokyo-rights-service/nanshe/releases/tag/v0.1.0-preview.4) is tagged `v0.1.0-preview.4` on GitHub. The app and DMG filename use `0.1.0-preview.3`. This build does not run on Intel Macs.
+**Mac with Apple silicon** — Open the DMG, drag **nanshe** to **Applications**, eject the disk image and launch nanshe from **Applications**. The [Mac release](https://github.com/tokyo-rights-service/nanshe/releases/tag/v0.1.0-preview.5) (`0.1.0-preview.5`) fixes the Dock icon growing larger at launch. This build does not run on Intel Macs.
 
 **Windows** — Choose x64 for Intel or AMD PCs and ARM64 for Windows on Arm. Both [Windows preview](https://github.com/tokyo-rights-service/nanshe/releases/tag/v0.1.0-preview.3) installers are unsigned and have not been tested on Windows hardware. Keep system protections enabled and try copies of non-sensitive files.
 
