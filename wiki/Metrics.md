@@ -1,6 +1,6 @@
 # Metrics
 
-![Choosing Sum for revenue and setting its output name](../site/metrics-en.png)
+![Choosing Sum for units and setting its output name](../site/metrics-en.png)
 
 Choose **Metrics** on the relevant row in **Columns**. Use **Add row count** below the table for a count independent of any source column. All except Row count take one source column. Numeric operations are disabled if a nonempty sample value cannot be parsed as a number. The full run checks every record. Empty means a field of zero length. Whitespace is significant in text. Numeric operations trim surrounding whitespace and require a number after trimming.
 

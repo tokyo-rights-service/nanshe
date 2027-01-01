@@ -2,7 +2,7 @@
 
 Use nanshe when you need one row per store, product, date or other combination of columns. You decide which details to keep. The desktop app works locally and leaves the input file unchanged.
 
-[Website](https://nanshe.rights.tokyo/) · [Mac preview (Apple silicon)](https://github.com/tokyo-rights-service/nanshe/releases/tag/v0.1.0-preview.5) · [Windows preview](https://github.com/tokyo-rights-service/nanshe/releases/tag/v0.1.0-preview.3) · [Source code](https://github.com/tokyo-rights-service/nanshe)
+[Website](https://nanshe.rights.tokyo/) · [Mac preview (Apple silicon)](https://github.com/tokyo-rights-service/nanshe/releases/tag/v0.1.0-preview.6) · [Windows preview](https://github.com/tokyo-rights-service/nanshe/releases/tag/v0.1.0-preview.6) · [Source code](https://github.com/tokyo-rights-service/nanshe)
 
 See [Installation](Installation.md) for downloads, checksum verification and manual updates. The Mac preview is signed with Developer ID and notarized by Apple. The Windows installers are unsigned.
 

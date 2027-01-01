@@ -425,31 +425,6 @@ impl Desktop {
     }
 }
 
-impl Tab {
-    // Keep the relative order of existing output fields, even if the columns
-    // in a newly opened source file are in a different order.
-    fn set_metrics(&mut self, col: usize, metrics: Vec<Metric>) {
-        if self.plan.keys.contains(&col) {
-            return;
-        }
-        let before = self.plan.clone();
-        let mut edited = metrics.into_iter();
-        self.plan.metrics.retain_mut(|m| {
-            if m.op == Op::Rows || m.col != col {
-                return true;
-            }
-            if let Some(next) = edited.next() {
-                *m = next;
-                true
-            } else {
-                false
-            }
-        });
-        self.plan.metrics.extend(edited);
-        self.changed(before);
-    }
-}
-
 fn methods(ui: &mut Ui, col: usize, names: &[String], metrics: &mut Vec<Metric>, numeric: bool) {
     ui.add(Label::new(RichText::new(&names[col]).strong()).truncate())
         .on_hover_text(&names[col]);

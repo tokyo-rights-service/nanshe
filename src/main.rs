@@ -2,21 +2,28 @@
 #[macro_use]
 mod i18n;
 mod aggregate;
+#[cfg(not(target_os = "macos"))]
 mod app;
+mod commands;
+#[cfg(not(target_os = "macos"))]
 mod fonts;
+#[cfg(target_os = "macos")]
+#[path = "macos/backend.rs"]
+mod macos;
 mod patterns;
+mod session;
 mod table;
 #[cfg(test)]
 mod tests;
+mod tree;
 
-use eframe::egui;
-fn main() -> eframe::Result<()> {
+fn config_dir() -> Option<std::path::PathBuf> {
     let dir = if cfg!(windows) {
         "APPDATA"
     } else {
         "XDG_CONFIG_HOME"
     };
-    let config = std::env::var_os(dir)
+    std::env::var_os(dir)
         .map(std::path::PathBuf::from)
         .or_else(|| {
             std::env::var_os("HOME").map(|h| {
@@ -27,13 +34,18 @@ fn main() -> eframe::Result<()> {
                 })
             })
         })
-        .map(|p| p.join("nanshe"));
-    let languages = i18n::Languages::load(config);
-    // An empty icon tells eframe to leave the bundle's Dock icon in place.
-    // Omitting with_icon would install eframe's own icon instead.
-    #[cfg(target_os = "macos")]
-    let icon = egui::IconData::default();
-    #[cfg(not(target_os = "macos"))]
+        .map(|p| p.join("nanshe"))
+}
+
+#[cfg(target_os = "macos")]
+fn main() {
+    macos::run();
+}
+
+#[cfg(not(target_os = "macos"))]
+fn main() -> eframe::Result<()> {
+    use eframe::egui;
+    let languages = i18n::Languages::load(config_dir());
     let icon = egui::IconData {
         rgba: include_bytes!(concat!(env!("OUT_DIR"), "/icon.rgba")).to_vec(),
         width: 256,

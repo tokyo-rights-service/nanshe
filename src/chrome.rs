@@ -1,71 +1,8 @@
 //! Menu, palette and toolbar share a command catalog and availability checks.
 //! Adapted from seere's MIT-licensed desktop controls.
 use super::*;
+use crate::commands::{GROUPS, heads};
 use Command::*;
-
-macro_rules! commands {
-    ($($id:ident => ($icon:literal,$ja:literal,$en:literal,$zh:literal,$ko:literal)),+ $(,)?)=>{
-        #[derive(Clone,Copy,Debug,PartialEq,Eq)]
-        pub(super) enum Command { $($id),+ }
-        impl Command {
-            fn glyph(self)-> &'static str {match self {$(Self::$id => $icon),+}}
-            fn labels(self)-> [&'static str;4] {match self {$(Self::$id => [$ja,$en,$zh,$ko]),+}}
-            pub(super) fn title(self)-> &'static str {match self {$(Self::$id => tr!($ja,$en,$zh,$ko)),+}}
-        }
-    }
-}
-commands! {
-    Folder=>("folder-plus","フォルダを追加","Add folder","添加文件夹","폴더 추가"),
-    Folders=>("panel-left","フォルダビュー","Folders","文件夹视图","폴더 보기"),
-    Reveal=>("folder-open","現在地を表示","Reveal active file","显示当前文件","현재 파일 표시"),
-    Open=>("folder-open","ファイルを開く","Open files","打开文件","파일 열기"),
-    OpenAny=>("file-text","すべてのファイルから選択","Open from all files","从所有文件中选择","모든 파일에서 선택"),
-    Sample=>("file-text","サンプルで試す","Try sample data","试用示例数据","예제 데이터 사용"),
-    Reload=>("refresh-cw","再読込","Reload","重新加载","다시 열기"),
-    Save=>("save","新規ファイルに保存","Save new file","另存为新文件","새 파일로 저장"),
-    Close=>("x","タブを閉じる","Close tab","关闭标签页","탭 닫기"),
-    Undo=>("undo","集計設定を元に戻す","Undo settings change","撤销汇总设置","집계 설정 실행 취소"),
-    Redo=>("redo","集計設定をやり直す","Redo settings change","重做汇总设置","집계 설정 다시 실행"),
-    Duplicate=>("duplicate","タブを複製","Duplicate tab","复制标签页","탭 복제"),
-    Find=>("search","列を検索","Find column","搜索列","열 찾기"),
-    ClearFind=>("x","列の検索を解除","Clear column search","清除列搜索","열 검색 지우기"),
-    Columns=>("list","列設定","Columns","列设置","열 설정"),
-    Register=>("bookmark","パターンを登録","Register pattern","注册模式","패턴 등록"),
-    PatternsList=>("bookmark","登録パターン","Saved patterns","已保存的模式","저장된 패턴"),
-    Input=>("table-2","元データ","Source","源数据","원본 데이터"),
-    Split=>("split","分割","Split","拆分","분할"),
-    Output=>("summary","集計結果","Summary","汇总结果","집계 결과"),
-    Palette=>("square-terminal","コマンドパレット","Command palette","命令面板","명령 팔레트"),
-    Settings=>("settings","設定","Settings","设置","설정"),
-    Add=>("plus","集計方法を追加","Add metric","添加统计项","집계 방식 추가"),
-    AllKeys=>("key","全列をキーに指定","Select all keys","选择所有分组列","모든 키 선택"),
-    ClearKeys=>("x","グループキーを解除","Clear group keys","清除分组列","그룹 키 지우기"),
-    Run=>("sigma","集計する","Aggregate","开始汇总","집계 실행"),
-    Stop=>("stop","集計を中止","Cancel aggregation","取消汇总","집계 취소"),
-    Previous=>("arrow-left","前のタブ","Previous tab","上一个标签页","이전 탭"),
-    Next=>("arrow-right","次のタブ","Next tab","下一个标签页","다음 탭"),
-    About=>("info","nanshe について","About nanshe","关于 nanshe","nanshe 정보"),
-}
-const GROUPS: [&[Command]; 6] = [
-    &[Open, OpenAny, Folder, Sample, Reload, Save, Close],
-    &[Undo, Redo, Duplicate],
-    &[Find, ClearFind],
-    &[
-        Folders, Reveal, Columns, Input, Split, Output, Palette, Settings, About,
-    ],
-    &[Add, AllKeys, ClearKeys, Register, PatternsList, Run, Stop],
-    &[Previous, Next, Duplicate, Close],
-];
-fn heads() -> [&'static str; 6] {
-    [
-        tr!("ファイル", "File", "文件", "파일"),
-        tr!("編集", "Edit", "编辑", "편집"),
-        tr!("検索", "Search", "搜索", "검색"),
-        tr!("表示", "View", "视图", "보기"),
-        tr!("データ", "Data", "数据", "데이터"),
-        tr!("ウィンドウ", "Window", "窗口", "창"),
-    ]
-}
 
 impl Command {
     fn key(self) -> Option<(Key, bool)> {
@@ -80,6 +17,9 @@ impl Command {
             Find => (Key::F, false),
             Folders => (Key::B, false),
             Columns => (Key::B, true),
+            Input => (Key::Num1, false),
+            Split => (Key::Num2, false),
+            Output => (Key::Num3, false),
             Folder => (Key::O, true),
             Palette => (Key::P, true),
             Settings => (Key::Comma, false),
@@ -92,18 +32,13 @@ impl Command {
     fn keys(self) -> String {
         self.key().map_or_else(String::new, |(key, shift)| {
             format!(
-                "{}+{}{}",
-                if cfg!(target_os = "macos") {
-                    "Cmd"
-                } else {
-                    "Ctrl"
-                },
+                "Ctrl+{}{}",
                 if shift { "Shift+" } else { "" },
                 if key == Key::Comma { "," } else { key.name() }
             )
         })
     }
-    fn hint(self) -> String {
+    pub(super) fn hint(self) -> String {
         let key = self.keys();
         if key.is_empty() {
             self.title().into()
@@ -302,7 +237,20 @@ fn tool(ui: &mut Ui, c: Command, enabled: bool, selected: bool, label: &str) -> 
             Sense::hover()
         },
     );
-    let active = selected && matches!(c, Columns | Input | Split | Output | Run | Save);
+    let active = selected && matches!(c, Run | Save);
+    let segment = matches!(c, Columns | Input | Split | Output);
+    if segment {
+        let mut rounding = CornerRadius::ZERO;
+        if c == Columns {
+            rounding.nw = 8;
+            rounding.sw = 8;
+        }
+        if c == Output {
+            rounding.ne = 8;
+            rounding.se = 8;
+        }
+        ui.painter().rect_filled(rect, rounding, colors(ui).strip);
+    }
     let mut color = if active {
         Color32::WHITE
     } else if selected || matches!(c, Run | Save) {
@@ -311,7 +259,15 @@ fn tool(ui: &mut Ui, c: Command, enabled: bool, selected: bool, label: &str) -> 
         ui.visuals().text_color()
     };
     if active {
-        ui.painter().rect_filled(rect.shrink(2.), 6., RUST);
+        ui.painter().rect_filled(rect.shrink(1.), 9., BLUE);
+    } else if segment && selected {
+        ui.painter().rect(
+            rect.shrink(2.),
+            7.,
+            colors(ui).paper,
+            rule(ui),
+            StrokeKind::Inside,
+        );
     } else if selected || enabled && (r.hovered() || r.has_focus()) {
         ui.painter()
             .rect_filled(rect.shrink(1.), 6., ui.visuals().selection.bg_fill);
@@ -560,12 +516,12 @@ impl Desktop {
             .show(ctx, |ui| {
                 ui.spacing_mut().item_spacing.y = 0.;
                 let width = ui.available_width();
-                row(ui, 43., colors(ui).surface, |ui| {
-                    ui.image((self.icon.id(), vec2(27., 27.)));
+                row(ui, 37., colors(ui).surface, |ui| {
+                    ui.image((self.icon.id(), vec2(23., 23.)));
                     ui.add_space(7.);
                     ui.label(
                         RichText::new("nanshe")
-                            .size(19.)
+                            .size(16.)
                             .strong()
                             .color(colors(ui).accent),
                     );
@@ -618,7 +574,7 @@ impl Desktop {
                         }
                     });
                 });
-                row(ui, 42., colors(ui).paper, |ui| {
+                row(ui, 46., colors(ui).surface, |ui| {
                     let mut button = |ui: &mut Ui, c: Command, label: &str| {
                         let selected = match c {
                             Run => self.enabled(Run) && !self.enabled(Save),
@@ -827,7 +783,7 @@ impl Desktop {
         TopBottomPanel::top("tabs")
             .frame(Frame::NONE)
             .show(ctx, |ui| {
-                row(ui, 42., colors(ui).strip, |ui| {
+                row(ui, 38., colors(ui).strip, |ui| {
                     if tool(ui, Folders, true, self.checked(Folders), "") {
                         *cmd = Some(Folders)
                     }
@@ -850,7 +806,7 @@ impl Desktop {
                                     let p = ui.painter();
                                     let label = p.layout_no_wrap(name.clone(), font, color);
                                     let (rect, _) = ui.allocate_exact_size(
-                                        vec2(label.size().x.min(164.) + 63., 36.),
+                                        vec2(label.size().x.min(164.) + 63., 31.),
                                         Sense::hover(),
                                     );
                                     let x = Rect::from_center_size(
@@ -863,11 +819,12 @@ impl Desktop {
                                         Sense::click(),
                                     );
                                     if active {
-                                        ui.painter().rect_filled(rect, 5., colors(ui).paper);
-                                        ui.painter().hline(
-                                            rect.x_range(),
-                                            rect.top() + 1.,
-                                            Stroke::new(2_f32, color),
+                                        ui.painter().rect(
+                                            rect.shrink(1.),
+                                            8.,
+                                            colors(ui).paper,
+                                            rule(ui),
+                                            StrokeKind::Inside,
                                         );
                                         if self.chrome.reveal_tab {
                                             hit.scroll_to_me(None)
@@ -898,6 +855,29 @@ impl Desktop {
                                     if hit.clicked() {
                                         self.active = i
                                     }
+                                    hit.context_menu(|ui| {
+                                        for command in [Duplicate, Reveal, Close] {
+                                            let enabled = match command {
+                                                Duplicate => {
+                                                    tab.job.is_none() && tab.source.is_some()
+                                                }
+                                                Reveal => tab.sample.is_none(),
+                                                _ => tab.job.is_none(),
+                                            };
+                                            if ui
+                                                .add_enabled(enabled, Button::new(command.title()))
+                                                .clicked()
+                                            {
+                                                if command == Close {
+                                                    close = Some(i)
+                                                } else {
+                                                    self.active = i;
+                                                    *cmd = Some(command);
+                                                }
+                                                ui.close_menu();
+                                            }
+                                        }
+                                    });
                                     if hit.middle_clicked() {
                                         close = Some(i)
                                     }

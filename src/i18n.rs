@@ -1,5 +1,6 @@
 //! Pick the language before starting the UI. Each background job inherits the
 //! submitting thread's language so generated data agrees with its table.
+#[cfg(not(target_os = "macos"))]
 use eframe::egui::{self, Ui};
 use std::{cell::Cell, fs, io::Write, path::PathBuf};
 
@@ -94,6 +95,7 @@ pub struct Languages {
     dir: Option<PathBuf>,
     system: Language,
     choice: Option<Language>,
+    #[cfg(not(target_os = "macos"))]
     save_failed: bool,
 }
 
@@ -112,6 +114,7 @@ impl Languages {
             dir,
             system,
             choice,
+            #[cfg(not(target_os = "macos"))]
             save_failed: false,
         }
     }
@@ -149,6 +152,23 @@ impl Languages {
         }
     }
 
+    #[cfg(target_os = "macos")]
+    pub fn codes(&self) -> (&'static str, &'static str) {
+        let code = |l| {
+            LANGUAGES
+                .iter()
+                .find(|x| Some(x.0) == l)
+                .map_or("auto", |x| x.1)
+        };
+        (code(self.choice), code(Some(language())))
+    }
+    #[cfg(target_os = "macos")]
+    pub fn select(&mut self, code: &str) -> std::io::Result<()> {
+        self.choice = LANGUAGES.iter().find(|x| x.1 == code).map(|x| x.0);
+        self.apply(true);
+        self.save()
+    }
+
     fn save(&self) -> std::io::Result<()> {
         let dir = self.dir.as_ref().ok_or(std::io::ErrorKind::NotFound)?;
         fs::create_dir_all(dir)?;
@@ -162,6 +182,7 @@ impl Languages {
         Ok(())
     }
 
+    #[cfg(not(target_os = "macos"))]
     pub fn menu(&mut self, ui: &mut Ui) {
         let previous = self.choice;
         egui::ComboBox::from_id_salt("language")
@@ -195,6 +216,7 @@ impl Languages {
         false
     }
 
+    #[cfg(not(target_os = "macos"))]
     pub fn notice(&self, ui: &mut Ui) {
         if self.save_failed {
             ui.colored_label(

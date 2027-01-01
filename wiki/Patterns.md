@@ -6,7 +6,7 @@ A pattern keeps the key order, metrics and their output order, custom output nam
 
 1. In **Columns**, check the group keys in output order. Select one or more metrics on the other columns. Use **Add row count** for a group count.
 2. Choose **Register pattern** and enter a unique name. Check the column matching rule, key order and output fields.
-3. Leave **Apply automatically to matching files** checked to use these settings whenever you open a matching table. Choose **Register**. Registration saves immediately, even if you close nanshe before running an aggregation.
+3. Leave **Apply automatically to matching files** checked to use these settings whenever you open a matching table. Choose **Register** on Windows or **Apply** on a Mac. Registration saves immediately, even if you close nanshe before running an aggregation.
 
 ![Register pattern shows the matching rule, keys, output columns and automatic selection](../site/register-en.png)
 

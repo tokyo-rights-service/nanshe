@@ -1,29 +1,37 @@
-## macOS · Apple Silicon
+## nanshe 0.1.0-preview.6
 
-[DMG をダウンロード / Download DMG](https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.5/nanshe-0.1.0-preview.5-macos-arm64.dmg) · [SHA-256](https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.5/nanshe-0.1.0-preview.5-macos-arm64.dmg.sha256)
+| Platform | Download | SHA-256 |
+| --- | --- | --- |
+| macOS 13+ · Apple silicon | [DMG](https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.6/nanshe-0.1.0-preview.6-macos-arm64.dmg) | [Checksum](https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.6/nanshe-0.1.0-preview.6-macos-arm64.dmg.sha256) |
+| Windows · Intel / AMD | [x64 setup](https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.6/nanshe-0.1.0-preview.6-windows-x64-setup.exe) | [Checksum](https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.6/nanshe-0.1.0-preview.6-windows-x64-setup.exe.sha256) |
+| Windows · Arm | [ARM64 setup](https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.6/nanshe-0.1.0-preview.6-windows-arm64-setup.exe) | [Checksum](https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.6/nanshe-0.1.0-preview.6-windows-arm64-setup.exe.sha256) |
 
-**日本語**
+[User guide](https://github.com/tokyo-rights-service/nanshe/wiki) · [Windows SHA256SUMS](https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.6/SHA256SUMS)
 
-起動時に Dock のアイコンがひと回り大きくなる問題を修正しました。起動後も macOS が表示するアプリアイコンをそのまま使います。
+### 日本語
 
-Apple シリコン搭載 Mac 専用の試用版です。Tokyo Rights Service KK. の Developer ID で署名し、Apple の公証を受けています。DMG を開き、nanshe を「アプリケーション」にドラッグして起動してください。更新する場合は、nanshe を終了してから既存のアプリを置き換えてください。
+Mac 版は Swift で macOS 標準のウインドウ、タブ、ツールバーを実装しました。Windows 版は Rust でフォルダーやタブの操作を刷新しました。どちらも列幅を調整し、選択した行を表計算ソフトにコピーできます。元データ・上下分割・集計結果の切り替えには Mac で ⌘⌥1/2/3、Windows で Ctrl+1/2/3 を使えます。
 
-**English**
+- Mac 版は Developer ID で署名し、Apple の公証を受けています。nanshe を終了し、DMG 内のアプリを「アプリケーション」にドラッグしてください。
+- Windows 版は未署名の試用版です。保護機能は有効のまま、機密情報を含まないファイルのコピーでお試しください。
 
-Fixed the Dock icon growing larger at launch. nanshe now keeps the same macOS app icon while running.
+### English
 
-This Apple silicon preview is signed with the Developer ID of Tokyo Rights Service KK. and notarized by Apple. Open the DMG, drag nanshe to Applications and launch it from there. To update, quit nanshe before replacing the existing app.
+The Mac app now uses Swift with native windows, tabs and toolbars. The Rust interface on Windows adds new folder and tab controls. Resize preview columns and copy selected rows into a spreadsheet on either platform. Switch between source, split and summary with ⌘⌥1/2/3 on Mac or Ctrl+1/2/3 on Windows.
 
-**简体中文**
+- Mac builds are Developer ID signed and notarized by Apple. Quit nanshe and drag the app from the DMG to Applications.
+- Windows previews are unsigned. Keep system protections enabled and try copies of non-sensitive files.
 
-修复了启动时程序坞图标变大的问题。运行期间继续使用原来的 macOS 应用图标。
+### 简体中文
 
-此试用版仅适用于搭载 Apple 芯片的 Mac，已使用 Tokyo Rights Service KK. 的 Developer ID 签名并通过 Apple 公证。打开 DMG，将 nanshe 拖到“应用程序”文件夹后启动。更新时，请先退出 nanshe，再替换原有应用。
+Mac 版使用 Swift 实现原生窗口、标签页和工具栏。Windows 版使用 Rust 改进了文件夹和标签页操作。两端均可调整预览列宽，并将选中的行复制到电子表格。按 ⌘⌥1/2/3（Mac）或 Ctrl+1/2/3（Windows）可切换原始数据、分屏和汇总结果。
 
-**한국어**
+- Mac 版已使用 Developer ID 签名并通过 Apple 公证。请先退出 nanshe，再将 DMG 中的应用拖到“应用程序”文件夹。
+- Windows 试用版未经签名。请保持系统防护开启，并使用不含敏感信息的文件副本进行试用。
 
-실행 시 Dock 아이콘이 커지는 문제를 수정했습니다. 실행 중에도 기존 macOS 앱 아이콘을 그대로 사용합니다.
+### 한국어
 
-Apple Silicon Mac 전용 시험판입니다. Tokyo Rights Service KK.의 Developer ID로 서명하고 Apple 공증을 받았습니다. DMG를 열고 nanshe를 응용 프로그램 폴더로 드래그한 뒤 실행하세요. 업데이트하려면 nanshe를 종료한 후 기존 앱을 교체하세요.
+Mac 버전은 Swift로 macOS 기본 창, 탭, 도구 막대를 구현했습니다. Windows 버전은 Rust로 폴더와 탭 조작을 개선했습니다. 두 버전 모두 미리보기 열 너비를 조절하고 선택한 행을 스프레드시트로 복사할 수 있습니다. Mac에서는 ⌘⌥1/2/3, Windows에서는 Ctrl+1/2/3으로 원본, 분할 보기, 집계 결과를 전환하세요.
 
-[Windows 試用版 / Windows preview](https://github.com/tokyo-rights-service/nanshe/releases/tag/v0.1.0-preview.3) · [User guide](https://github.com/tokyo-rights-service/nanshe/wiki)
+- Mac 버전은 Developer ID 서명과 Apple 공증을 마쳤습니다. nanshe를 종료한 후 DMG의 앱을 응용 프로그램 폴더로 드래그하세요.
+- Windows 시험판은 서명되지 않았습니다. 시스템 보호 기능을 켜 두고 민감한 정보가 없는 파일의 복사본으로 사용해 보세요.

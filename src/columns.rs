@@ -23,23 +23,6 @@ fn byte_labels_group_digits_from_the_right() {
 }
 
 impl Tab {
-    pub(super) fn map_patterns(&mut self, patterns: &Patterns) {
-        self.mapped = patterns
-            .items
-            .iter()
-            .map(|p| self.source.as_ref().and_then(|s| p.apply(s)))
-            .collect();
-    }
-
-    fn current_pattern(&self, patterns: &Patterns) -> Option<usize> {
-        let name = self.pattern_name.as_deref()?;
-        patterns
-            .items
-            .iter()
-            .zip(&self.mapped)
-            .position(|(p, plan)| p.name == name && plan.as_ref() == Some(&self.plan))
-    }
-
     pub(super) fn status(&self, ui: &mut Ui, patterns: &Patterns) {
         let Some(src) = &self.source else { return };
         ui.horizontal(|ui| {
@@ -324,7 +307,12 @@ impl Tab {
         if self.view != Command::Output {
             ui.horizontal(|ui| {
                 title(ui, "table-2", Command::Input.title());
-                ui.weak(format!("Before   ·   {}", format_bytes(src.bytes)));
+                ui.weak(format!(
+                    "{}   ·   {} / {}",
+                    format_bytes(src.bytes),
+                    src.options.encoding.name(),
+                    src.options.format.ext().to_uppercase()
+                ));
             });
             grid(ui, &src.preview, &self.plan.keys, upper - 34., "input");
         }
@@ -355,7 +343,7 @@ impl Tab {
             ui.horizontal(|ui| {
                 title(ui, "summary", Command::Output.title());
                 ui.weak(format!(
-                    "After   ·   {}   ·   UTF-8 / {}",
+                    "{}   ·   UTF-8 / {}",
                     format_bytes(report.bytes),
                     self.plan.output.ext().to_uppercase()
                 ));
@@ -446,10 +434,19 @@ impl Widths {
     ) -> bool {
         let c = colors(ui);
         let rank = plan.keys.iter().position(|&k| k == i);
-        self.paint(ui, rect, if odd { c.alt } else { c.paper });
+        self.paint(
+            ui,
+            rect,
+            if rank.is_some() {
+                c.selected
+            } else if odd {
+                c.alt
+            } else {
+                c.paper
+            },
+        );
         let name = self.cell(rect, 0);
         if rank.is_some() {
-            ui.painter().rect_filled(name.shrink(1.), 0., c.surface);
             ui.painter().vline(
                 name.left() + 2.,
                 name.y_range(),

@@ -165,6 +165,7 @@ impl Plan {
     }
 }
 
+#[derive(serde::Serialize)]
 pub struct Preview {
     pub headers: Row,
     pub rows: Vec<Row>,

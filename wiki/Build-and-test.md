@@ -1,6 +1,6 @@
 # Build and test
 
-Use a current stable Rust toolchain with edition 2024 support. Install the Windows SDK and Visual Studio C++ tools for MSVC, or Xcode Command Line Tools on macOS. For Linux development use a C linker, X11 or Wayland, OpenGL and a desktop file portal. Install system fonts for the languages you use.
+Use a current stable Rust toolchain with edition 2024 support. Install the Windows SDK and Visual Studio C++ tools for MSVC, or Xcode Command Line Tools with Swift on macOS 13 or later. For Linux development use a C linker, X11 or Wayland, OpenGL and a desktop file portal. Install system fonts for the languages you use.
 
 Run from the project root.
 
@@ -12,6 +12,18 @@ cargo run --locked --release
 ```
 
 To launch with files, append `-- examples/orders.csv` to the last command. To run the larger generated case, use `cargo test --locked million_rows -- --ignored --nocapture`. It writes one million synthetic rows to temporary storage and checks a two-key summary of 700 groups.
+
+## Native Mac interface
+
+Cargo invokes `swiftc` via `xcrun` for macOS builds. AppKit manages menus, windows, tabs, the toolbar and preview tables. SwiftUI draws the column list, sidebar, settings and sheets. The interface calls the Rust engine through `src/macos/Core.h`. Windows and Linux use the Rust frontend. A Mac build does not require egui.
+
+On a logged-in Mac, run the native integration test from the repository root.
+
+```sh
+cargo run --locked -- --nanshe-ui-test
+```
+
+The debug executable opens test windows with a temporary profile. It checks the sample, split previews, metric changes, history, independent tabs, patterns, folder browsing, saving, collision protection, language and appearance. To capture only the test views, set `NANSHE_TEST_IMAGES` to an existing empty directory.
 
 ## Desktop smoke test
 

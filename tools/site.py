@@ -84,14 +84,13 @@ def page(lang):
     return ("index" if lang == "ja" else lang) + ".html"
 
 
-windows_release = "0.1.0-preview.3"
 mac_release = f"v{version}"
 mac_image = f"{repo}/releases/download/{mac_release}/nanshe-{version}-macos-arm64.dmg"
 mac_notes = {
-    "ja": "Apple シリコン搭載 Mac 専用です。署名・Apple 公証済みの DMG を開き、nanshe を「アプリケーション」にドラッグしてください。",
-    "en": "For Apple silicon Macs only. Open the signed and Apple-notarized DMG and drag nanshe to Applications.",
-    "ko": "Apple Silicon Mac 전용입니다. 서명 및 Apple 공증을 마친 DMG를 열고 nanshe를 응용 프로그램 폴더로 드래그하세요.",
-    "zh-CN": "仅适用于搭载 Apple 芯片的 Mac。打开已签名并通过 Apple 公证的 DMG，将 nanshe 拖到“应用程序”文件夹。",
+    "ja": "macOS 13 以降の Apple シリコン搭載 Mac 専用です。署名・Apple 公証済みの DMG を開き、nanshe を「アプリケーション」にドラッグしてください。",
+    "en": "Requires macOS 13 or later on Apple silicon. Open the signed and Apple-notarized DMG and drag nanshe to Applications.",
+    "ko": "macOS 13 이상을 사용하는 Apple Silicon Mac 전용입니다. 서명 및 Apple 공증을 마친 DMG를 열고 nanshe를 응용 프로그램 폴더로 드래그하세요.",
+    "zh-CN": "仅适用于运行 macOS 13 或更高版本的 Apple 芯片 Mac。打开已签名并通过 Apple 公证的 DMG，将 nanshe 拖到“应用程序”文件夹。",
 }
 
 warnings = {
@@ -103,15 +102,14 @@ warnings = {
 
 
 def build_pages(directory=site, offline=False):
-    windows_version = version if offline else windows_release
-    prefix = "" if offline else f"{repo}/releases/download/v{windows_version}/"
+    prefix = "" if offline else f"{repo}/releases/download/v{version}/"
     source = "nanshe-source.zip" if offline else f"{repo}/archive/refs/tags/v{version}.zip"
     urls = {code: f"{domain}/" + ("" if code == "ja" else code) for code in languages}
     alternates = "\n".join(f'<link rel="alternate" hreflang="{code}" href="{url}">'
                            for code, url in urls.items())
     downloads = ""
     for arch in ["x64", "arm64"]:
-        name = f"{prefix}nanshe-{windows_version}-windows-{arch}-setup.exe"
+        name = f"{prefix}nanshe-{version}-windows-{arch}-setup.exe"
         downloads += (f'<div class="links"><a download href="{name}">↓ Windows {arch if arch == "x64" else "ARM64"}</a>'
                       f'<a download href="{name}.sha256">SHA-256</a></div>')
     for lang, t in copy.items():
@@ -185,8 +183,8 @@ def build_pages(directory=site, offline=False):
 <div><div class="kicker">BEFORE / AFTER</div><h2>{t[26]}</h2><p>{t[27]}</p><p>{t[28]}</p></div>
 <a href="summary-{lang}.png"><img src="summary-{lang}.png" width="1220" height="780" alt="nanshe · {t[26]}" loading="lazy"></a>
 </section>
-<section class="wrap install" id="get"><div><div class="kicker">OPEN SOURCE · RUST</div><h2>nanshe</h2>{mac}<p>{warnings[lang]}</p>{downloads}
-<div class="links"><a href="{repo}/releases/tag/v{windows_version}">Windows {windows_version} · GitHub Releases</a><a href="{prefix}SHA256SUMS">SHA256SUMS</a></div></div>
+<section class="wrap install" id="get"><div><div class="kicker">OPEN SOURCE · RUST + SWIFT</div><h2>nanshe</h2>{mac}<p>{warnings[lang]}</p>{downloads}
+<div class="links"><a href="{repo}/releases/tag/v{version}">Windows {version} · GitHub Releases</a><a href="{prefix}SHA256SUMS">SHA256SUMS</a></div></div>
 <div><a class="button" download href="{source}">↓ {t[22]} (ZIP)</a>
 <pre><code>cargo test --locked
 cargo run --locked --release</code></pre><small>{t[23]}</small>
@@ -225,7 +223,7 @@ def demo():
 
 def bundle():
     with zipfile.ZipFile(site / "nanshe-source.zip","w",zipfile.ZIP_DEFLATED) as archive:
-        for pattern in ["Cargo.*", "*.rs", "*.md", "LICENSE", "assets/*.png", "examples/*", "src/*.rs",
+        for pattern in ["Cargo.*", "*.rs", "*.md", "LICENSE", "assets/*.png", "examples/*", "src/*.rs", "src/macos/*", "tests/macos-ui.swift",
                         "wiki/*.md", "packaging/*", "packaging/licenses/*.txt", "tools/*.py",
                         "site/*.png", "site/*.js", "site/*.css", "site/*.html", "site/*.ico",
                         "site/*.csv", "site/_headers", ".gitattributes", ".gitignore", ".github/workflows/*.yml"]:

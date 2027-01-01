@@ -47,6 +47,20 @@ cat > "$app/Contents/Info.plist" <<PLIST
 <key>CFBundleVersion</key><string>$build</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>NSHighResolutionCapable</key><true/>
+<key>LSMinimumSystemVersion</key><string>13.0</string>
+<key>CFBundleDevelopmentRegion</key><string>en</string>
+<key>CFBundleLocalizations</key><array>
+<string>en</string><string>ja</string><string>zh-Hans</string><string>ko</string>
+</array>
+<key>CFBundleDocumentTypes</key><array><dict>
+<key>CFBundleTypeName</key><string>Delimited text</string>
+<key>CFBundleTypeRole</key><string>Viewer</string>
+<key>LSHandlerRank</key><string>Alternate</string>
+<key>LSItemContentTypes</key><array>
+<string>public.comma-separated-values-text</string>
+<string>public.tab-separated-values-text</string>
+<string>public.plain-text</string>
+</array></dict></array>
 </dict></plist>
 PLIST
 plutil -lint "$app/Contents/Info.plist"

@@ -10,13 +10,13 @@ Choose the preview for your computer. Updates are manual on both platforms.
 
 | Computer | Download | Verification |
 | --- | --- | --- |
-| Mac with Apple silicon | [DMG](https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.5/nanshe-0.1.0-preview.5-macos-arm64.dmg) · [SHA-256](https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.5/nanshe-0.1.0-preview.5-macos-arm64.dmg.sha256) | Signed with Developer ID and notarized by Apple |
-| Windows on Intel or AMD | [x64 setup](https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.3/nanshe-0.1.0-preview.3-windows-x64-setup.exe) | Cross-built, unsigned |
-| Windows on Arm | [ARM64 setup](https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.3/nanshe-0.1.0-preview.3-windows-arm64-setup.exe) | Cross-built, unsigned |
+| Mac with Apple silicon | [DMG](https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.6/nanshe-0.1.0-preview.6-macos-arm64.dmg) · [SHA-256](https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.6/nanshe-0.1.0-preview.6-macos-arm64.dmg.sha256) | Signed with Developer ID and notarized by Apple |
+| Windows on Intel or AMD | [x64 setup](https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.6/nanshe-0.1.0-preview.6-windows-x64-setup.exe) | Cross-built, unsigned |
+| Windows on Arm | [ARM64 setup](https://github.com/tokyo-rights-service/nanshe/releases/download/v0.1.0-preview.6/nanshe-0.1.0-preview.6-windows-arm64-setup.exe) | Cross-built, unsigned |
 
-**Mac with Apple silicon** — Open the DMG, drag **nanshe** to **Applications**, eject the disk image and launch nanshe from **Applications**. The [Mac release](https://github.com/tokyo-rights-service/nanshe/releases/tag/v0.1.0-preview.5) (`0.1.0-preview.5`) fixes the Dock icon growing larger at launch. This build does not run on Intel Macs.
+**Mac with Apple silicon** — Open the DMG, drag **nanshe** to **Applications**, eject the disk image and launch nanshe from **Applications**. The [Mac release](https://github.com/tokyo-rights-service/nanshe/releases/tag/v0.1.0-preview.6) (`0.1.0-preview.6`) uses native macOS windows and tabs. It requires macOS 13 or later on Apple silicon.
 
-**Windows** — Choose x64 for Intel or AMD PCs and ARM64 for Windows on Arm. Both [Windows preview](https://github.com/tokyo-rights-service/nanshe/releases/tag/v0.1.0-preview.3) installers are unsigned and have not been tested on Windows hardware. Keep system protections enabled and try copies of non-sensitive files.
+**Windows** — Choose x64 for Intel or AMD PCs and ARM64 for Windows on Arm. Both [Windows preview](https://github.com/tokyo-rights-service/nanshe/releases/tag/v0.1.0-preview.6) installers are unsigned and have not been tested on Windows hardware. Keep system protections enabled and try copies of non-sensitive files.
 
 See [Installation](wiki/Installation.md) for checksum verification, updates and removal.
 
@@ -66,12 +66,16 @@ Drop multiple files or use **Ctrl+O** to open them in separate tabs. Check the d
 
 ## Build from source
 
-Install stable Rust with edition 2024 support and your platform's native build tools. On Windows use an MSVC developer shell with the Windows SDK resource compiler. On macOS install Xcode Command Line Tools. The source archive includes the brand sheet used by the build script.
+Install stable Rust with edition 2024 support and your platform's native build tools. On Windows use an MSVC developer shell with the Windows SDK resource compiler. For the Mac source build, use macOS 13 or later and Xcode Command Line Tools with Swift. The source archive includes the brand sheet used by the build script.
 
 ```sh
 cargo test --locked
 cargo run --locked --release -- examples/orders.csv
 ```
+
+nanshe uses Rust and egui on Windows and Linux. On macOS, Cargo compiles the Swift AppKit and SwiftUI interface in `src/macos` and links it with the Rust engine. All versions share the same aggregation, import, export and pattern code. The screenshots show the Mac interface.
+
+Drag a preview column boundary to resize it. Select rows and press **Ctrl+C** (**⌘C** on a Mac) to copy them as tab-separated text. Use **Ctrl+1/2/3** on Windows or **⌘⌥1/2/3** on a Mac to switch between source, split and summary. Mac users can open a separate window with **⌘N** or move an existing tab from the Window menu.
 
 For the preconfigured sample, run without a path and choose **Try sample data**. For the optional synthetic million-row check, run `cargo test --locked million_rows -- --ignored --nocapture`.
 
@@ -83,4 +87,4 @@ The preview shows up to 200 records per table. Aggregation reads the entire inpu
 
 ## License
 
-The source and documentation are available under the [MIT license](LICENSE). [Brand artwork](ARTWORK.md) is excluded. Portions of the locale, font, icon, menu, folder and packaging code come from the MIT-licensed [seere](https://github.com/tokyo-rights-service/seere) project. Third-party dependencies retain their own licenses.
+The source and documentation are available under the [MIT license](LICENSE). [Brand artwork](ARTWORK.md) is excluded. Portions of the locale, font, icon, menu, folder and packaging code come from the MIT-licensed [seere](https://github.com/tokyo-rights-service/seere) project. The Mac build script adapts code from [nisaba](https://github.com/tokyo-rights-service/nisaba) under the MIT license. Third-party dependencies retain their own licenses.

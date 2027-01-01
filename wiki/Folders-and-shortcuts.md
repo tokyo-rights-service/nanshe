@@ -20,7 +20,11 @@ The lower section of the folder view lists [saved patterns](Patterns.md). Use **
 
 Hover over a toolbar icon for its command and shortcut. Press **F10**, use **←** and **→** to change menus, **↑** and **↓** to select a command, then press **Enter**. **Esc** closes the menu. The command palette searches names in all four languages and also accepts shortcut text.
 
-Use Command instead of Ctrl on a Mac.
+On a Mac, use the macOS menu bar and Command instead of Ctrl, except for **Control+Tab** and **Control+Shift+Tab**. **⌘N** opens a separate window. Use **Window → Move Tab to New Window** to detach a tab. Use **⌘⌥1/2/3** for source, split and summary.
+
+On Windows, right-click a tab to duplicate, reveal or close it. Use **Ctrl+1/2/3** for source, split and summary.
+
+On both platforms, drag a preview header boundary to resize the column. Select a row, then Shift-click another to extend the selection. Use **Ctrl+C** or **⌘C** to copy the selected preview rows as tab-separated text. Save the summary to export all groups.
 
 | Keys | Action |
 | --- | --- |
